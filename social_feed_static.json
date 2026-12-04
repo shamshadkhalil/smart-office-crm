@@ -1,0 +1,54 @@
+{
+  "comments": [
+    {
+      "id": "c1",
+      "platform": "Facebook",
+      "page": "Sunrise Monthly",
+      "pageKey": "mag",
+      "commenterName": "Sara Sample (Demo)",
+      "date": "2026-11-30",
+      "commentText": "How can I subscribe? (demo)",
+      "bucket": "buying",
+      "status": "Open",
+      "postTitle": "December issue (demo)",
+      "source": "demo",
+      "notes": ""
+    },
+    {
+      "id": "c2",
+      "platform": "Facebook",
+      "page": "Sunrise Monthly",
+      "pageKey": "mag",
+      "commenterName": "Bilal Sample (Demo)",
+      "date": "2026-11-29",
+      "commentText": "How can I subscribe? (demo)",
+      "bucket": "buying",
+      "status": "Open",
+      "postTitle": "December issue (demo)",
+      "source": "demo",
+      "notes": ""
+    },
+    {
+      "id": "c3",
+      "platform": "Facebook",
+      "page": "Sunrise Monthly",
+      "pageKey": "mag",
+      "commenterName": "Ayesha Sample (Demo)",
+      "date": "2026-11-28",
+      "commentText": "How can I subscribe? (demo)",
+      "bucket": "buying",
+      "status": "Open",
+      "postTitle": "December issue (demo)",
+      "source": "demo",
+      "notes": ""
+    }
+  ],
+  "flagged": [],
+  "ads": [],
+  "adSummaries": [],
+  "watching": {},
+  "limits": [
+    "Demo data only"
+  ],
+  "snapshotNote": "Fake demo snapshot"
+}

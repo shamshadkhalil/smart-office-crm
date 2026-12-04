@@ -1,0 +1,70 @@
+{
+  "campaigns": [
+    {
+      "id": "pc_demo001",
+      "name": "Web edition launch (demo)",
+      "message": "Assalam o Alaikum! Our web edition is live. (demo message)",
+      "audience": "wa_db_mag",
+      "channel": "whatsapp",
+      "status": "paused",
+      "daily_limit": 50,
+      "windows": [
+        {
+          "label": "Morning",
+          "start": "10:00",
+          "end": "12:00"
+        },
+        {
+          "label": "Evening",
+          "start": "16:00",
+          "end": "18:00"
+        }
+      ],
+      "dry_run": true,
+      "image": "",
+      "created_at": "2026-12-01 10:00:00 PKT",
+      "updated_at": "2026-12-01 10:00:00 PKT",
+      "history": [
+        {
+          "at": "2026-12-01 10:00:00 PKT",
+          "event": "created (Draft)"
+        }
+      ]
+    },
+    {
+      "id": "pc_demo002",
+      "name": "Kids winter offer (demo)",
+      "message": "Winter reading for kids. (demo message)",
+      "audience": "wa_db_kid",
+      "channel": "whatsapp",
+      "status": "draft",
+      "daily_limit": 50,
+      "windows": [
+        {
+          "label": "Morning",
+          "start": "10:00",
+          "end": "12:00"
+        },
+        {
+          "label": "Evening",
+          "start": "16:00",
+          "end": "18:00"
+        }
+      ],
+      "dry_run": true,
+      "image": "",
+      "created_at": "2026-12-01 11:00:00 PKT",
+      "updated_at": "2026-12-01 11:00:00 PKT",
+      "history": []
+    }
+  ],
+  "settings": {
+    "locked_audiences": [
+      "fb_kid",
+      "fb_bookhouse",
+      "ig_kid",
+      "ig_bookhouse"
+    ],
+    "wa_global_daily_cap": 50
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "_note": "DEMO ONLY. Password 123 is public on purpose; all data in this repo is fake. Use a strong password for any real deployment.",
+  "host": "127.0.0.1",
+  "port": 8800,
+  "password": "123",
+  "session_hours": 24
+}

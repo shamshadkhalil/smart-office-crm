@@ -1,0 +1,57 @@
+{
+  "heartbeat": "",
+  "progress": {
+    "pc_demo001": {
+      "total": 120,
+      "sent": 0,
+      "not_on_wa": 0,
+      "skipped": 0,
+      "failed": 0,
+      "remaining": 120,
+      "parked": 0,
+      "deferred": 0,
+      "today": 0,
+      "dry_run": 5,
+      "state_text": "Dry run only (demo)",
+      "next_at": ""
+    }
+  },
+  "log": [
+    {
+      "at": "2026-12-01 10:05:00",
+      "campaign": "pc_demo001",
+      "to": "+92 300 0000001",
+      "status": "dry_run",
+      "detail": "demo"
+    },
+    {
+      "at": "2026-12-01 10:05:00",
+      "campaign": "pc_demo001",
+      "to": "+92 300 0000002",
+      "status": "dry_run",
+      "detail": "demo"
+    },
+    {
+      "at": "2026-12-01 10:05:00",
+      "campaign": "pc_demo001",
+      "to": "+92 300 0000003",
+      "status": "dry_run",
+      "detail": "demo"
+    },
+    {
+      "at": "2026-12-01 10:05:00",
+      "campaign": "pc_demo001",
+      "to": "+92 300 0000004",
+      "status": "dry_run",
+      "detail": "demo"
+    },
+    {
+      "at": "2026-12-01 10:05:00",
+      "campaign": "pc_demo001",
+      "to": "+92 300 0000005",
+      "status": "dry_run",
+      "detail": "demo"
+    }
+  ],
+  "audiences": {}
+}

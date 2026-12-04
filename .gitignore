@@ -1,0 +1,20 @@
+# Runtime state and secrets (never commit)
+public-server/portal_sessions.json
+public-server/portal_sessions.tmp
+public-server/portal_comment_secret.txt
+public-server/promo_daemon_secret.txt
+public-server/logs/
+meta_webhook_config.json
+meta_webhook_events.jsonl
+*_secret.txt
+*.log
+*.bak*
+*.xlsx
+*.csv
+*.db
+*.sqlite
+backups/
+Memories*.md
+__pycache__/
+*.tmp
+.env

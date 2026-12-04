@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Office Promotion — Customer Dashboard</title>
+  <style>
+    :root {
+      --ink: #10242B;
+      --muted: #5B7077;
+      --line: #D7E1E4;
+      --bg: #F3F6F7;
+      --paper: #FFFFFF;
+      --teal: #0F3D4C;
+      --teal-2: #16697A;
+      --teal-soft: #E6F1F3;
+      --gold: #C4A35A;
+      --gold-soft: #F8F1E3;
+      --shadow: 0 8px 24px rgba(16, 36, 43, 0.08);
+      --radius: 16px;
+      --mag-web: #16697A;
+      --mag-hard: #1B4F72;
+      --kid-web: #1E6B48;
+      --kid-hard: #0F5C45;
+      --books: #8A6A2F;
+      --pre: #5C6B73;
+      --interested: #C05621;
+      --social: #2B6CB0;
+      --db-mag: #163A5F;
+      --db-kid: #0B4A38;
+      --wa-promo: #0E7C66;
+      --wa-bookhouse: #6B3F2A;
+      --wa-qs: #4A3080;
+      --wa-kid-acct: #1A7A4C;
+      --wa-mag-acct: #2A6F8F;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Source Sans 3", system-ui, sans-serif;
+      background:
+        radial-gradient(1200px 400px at 10% -10%, #e7f3f5 0%, transparent 55%),
+        radial-gradient(900px 300px at 100% 0%, #f8f1e3 0%, transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    a { color: var(--teal-2); }
+    .wrap { width: min(1240px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 64px; }
+    header.hero {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .brand { display: flex; gap: 14px; align-items: center; }
+    .mark {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(160deg, var(--teal) 0%, var(--teal-2) 100%);
+      color: #fff; display: grid; place-items: center;
+      font-weight: 700; letter-spacing: 0.04em; font-size: 13px;
+      box-shadow: var(--shadow);
+    }
+    h1 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      appearance: none; border: 0; cursor: pointer;
+      background: var(--teal); color: #fff;
+      padding: 10px 16px; border-radius: 10px;
+      font-weight: 600; font-size: 14px;
+      box-shadow: var(--shadow);
+    }
+    .btn:hover { background: #14586A; }
+    .btn.secondary {
+      background: #fff; color: var(--teal); border: 1px solid var(--line);
+      box-shadow: none;
+    }
+    .btn.secondary:hover { background: var(--teal-soft); }
+    .links {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      background: #fff; border: 1px solid var(--line);
+      border-radius: 14px; padding: 8px;
+      margin-bottom: 18px;
+    }
+    .links a, .links span.sep {
+      text-decoration: none; color: var(--ink);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    }
+    .links a:hover { background: var(--teal-soft); color: var(--teal); }
+    .links span.sep { color: var(--muted); font-weight: 400; padding: 8px 2px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 12px 10px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card .label { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.02em; }
+    .card .num { font-size: 26px; font-weight: 700; letter-spacing: -0.04em; margin-top: 2px; }
+    .card.total { background: var(--teal); color: #fff; border-color: transparent; }
+    .card.total .label { color: rgba(255,255,255,0.8); }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: 8px 12px; border-radius: 999px; cursor: pointer;
+      font-weight: 600; font-size: 13px;
+    }
+    .tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .search {
+      flex: 1; min-width: 220px; max-width: 360px;
+      display: flex; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      padding: 8px 14px;
+    }
+    .search input {
+      border: 0; outline: none; width: 100%; font-size: 14px; background: transparent;
+      font-family: inherit; color: var(--ink);
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .pill {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: 6px 10px; border-radius: 999px; cursor: pointer;
+      font-size: 12px; font-weight: 600;
+    }
+    .pill.on { color: #fff; border-color: transparent; }
+    .pill[data-tag="MAG Web"].on { background: var(--mag-web); }
+    .pill[data-tag="MAG Hard Copy"].on { background: var(--mag-hard); }
+    .pill[data-tag="KID Web"].on { background: var(--kid-web); }
+    .pill[data-tag="KID Hard Copy"].on { background: var(--kid-hard); }
+    .pill[data-tag="Books"].on { background: var(--books); }
+    .pill[data-tag="Pre-Customer"].on { background: var(--pre); }
+    .pill[data-tag="Interested"].on { background: var(--interested); }
+    .pill[data-tag="Social Media"].on { background: var(--social); }
+    .pill[data-tag="Hard Copy Active"].on { background: #1E6B48; }
+    .pill[data-tag="Hard Copy Expire"].on { background: #7A8A90; }
+    .pill[data-tag="Print Eligible"].on { background: var(--gold); color: #10242B; }
+    .pill[data-tag="Office Staff"].on { background: var(--teal); }
+    .pill[data-tag="WhatsApp"].on { background: #128C7E; }
+    .pill[data-tag="DB: MAG"].on { background: var(--db-mag); }
+    .pill[data-tag="DB: KID"].on { background: var(--db-kid); }
+    .pill[data-tag="WA: Promotion"].on { background: var(--wa-promo); }
+    .pill[data-tag="WA: Book House"].on { background: var(--wa-bookhouse); }
+    .pill[data-tag="WA: Sunrise Monthly"].on { background: var(--wa-qs); }
+    .pill[data-tag="WA: Kids Digest"].on { background: var(--wa-kid-acct); }
+    .pill[data-tag="WA: MAG"].on { background: var(--wa-mag-acct); }
+    .filter-groups { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .filter-group .pill-label {
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 6px;
+    }
+    .filter-group .pills { margin-bottom: 0; }
+    .meta-line { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .row {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: 0 2px 10px rgba(16,36,43,0.04);
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr 1.6fr;
+      gap: 14px 18px;
+    }
+    .name { font-size: 17px; font-weight: 700; margin: 0; }
+    .who .id { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .kv { color: var(--muted); font-size: 13px; margin-top: 6px; line-height: 1.45; }
+    .kv b { color: var(--ink); font-weight: 600; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+      color: #fff; letter-spacing: 0.01em;
+    }
+    .badge[data-tag="MAG Web"] { background: var(--mag-web); }
+    .badge[data-tag="MAG Hard Copy"] { background: var(--mag-hard); }
+    .badge[data-tag="KID Web"] { background: var(--kid-web); }
+    .badge[data-tag="KID Hard Copy"] { background: var(--kid-hard); }
+    .badge[data-tag="Books"] { background: var(--books); }
+    .badge[data-tag="Pre-Customer"] { background: var(--pre); }
+    .badge[data-tag="Interested"] { background: var(--interested); }
+    .badge[data-tag="Social Media"] { background: var(--social); }
+    .badge[data-tag="Hard Copy Active"] { background: #1E6B48; }
+    .badge[data-tag="Hard Copy Expire"] { background: #7A8A90; }
+    .badge[data-tag="Print Eligible"] { background: var(--gold); color: #10242B; }
+    .badge[data-tag="Office Staff"] { background: var(--teal); }
+    .badge[data-tag="WhatsApp"] { background: #128C7E; }
+    .badge[data-tag="DB: MAG"] { background: var(--db-mag); }
+    .badge[data-tag="DB: KID"] { background: var(--db-kid); }
+    .badge[data-tag="WA: Promotion"] { background: var(--wa-promo); }
+    .badge[data-tag="WA: Book House"] { background: var(--wa-bookhouse); }
+    .badge[data-tag="WA: Sunrise Monthly"] { background: var(--wa-qs); }
+    .badge[data-tag="WA: Kids Digest"] { background: var(--wa-kid-acct); }
+    .badge[data-tag="WA: MAG"] { background: var(--wa-mag-acct); }
+    .badge.unknown { background: #7A8A90; }
+    .status {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px; margin-left: 6px;
+      background: var(--teal-soft); color: var(--teal);
+    }
+
+    .status.web-active { background: #E6F6EE; color: #1E6B48; }
+    .status.web-near { background: #FFF4E0; color: #8A4B08; }
+    .status.web-expired { background: #F2F4F5; color: #5C6B70; }
+    .status.web-pending { background: #F8EBD9; color: #8A4B08; }
+    .status.web-registered { background: #EEF2F6; color: #4A5560; }
+    .pill[data-tag="MAG Web Near to Expire"].on { background: #C97800; color: #fff; }
+    .pill[data-tag="MAG Web Active"].on { background: #1E6B48; color: #fff; }
+    .pill[data-tag="MAG Web Expired"].on { background: #7A8A90; color: #fff; }
+    .pill[data-tag="MAG Web Pending Payment"].on { background: #A15C00; color: #fff; }
+    .pill[data-tag="MAG Web Registered"].on { background: #5C6B70; color: #fff; }
+    .web-dates { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .comment-box {
+      background: #F8FBFC; border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px 12px; min-height: 72px;
+    }
+    .comment-box .lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .comment-box .txt { margin-top: 4px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
+    .comment-box .empty { color: #9AA7AC; font-style: italic; }
+    .empty-state {
+      text-align: center; background: #fff; border: 1px dashed var(--line);
+      border-radius: 18px; padding: 48px 20px; color: var(--muted);
+    }
+    .empty-state h2 { color: var(--ink); margin: 0 0 8px; font-size: 22px; }
+    .pager {
+      display: flex; flex-wrap: wrap; gap: 8px 10px;
+      align-items: center; justify-content: center;
+      margin: 4px 0 14px;
+    }
+    .pager.bottom { margin: 16px 0 0; }
+    .pager button {
+      appearance: none; border: 1px solid var(--line); background: #fff;
+      color: var(--teal); padding: 8px 14px; border-radius: 10px;
+      font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .pager button:hover:not(:disabled) { background: var(--teal-soft); }
+    .pager button:disabled { opacity: 0.45; cursor: default; }
+    .pager .page-info { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--teal); color: #fff; padding: 12px 16px;
+      border-radius: 12px; box-shadow: var(--shadow);
+      display: none; z-index: 20; font-weight: 600;
+    }
+    footer {
+      margin-top: 28px; color: var(--muted); font-size: 12px; text-align: center;
+    }
+    @media (max-width: 1080px) {
+      .cards { grid-template-columns: repeat(3, 1fr); }
+      .row { grid-template-columns: 1fr 1fr; }
+      .comment-box { grid-column: 1 / -1; }
+    }
+    @media (max-width: 640px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .row { grid-template-columns: 1fr; }
+      h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="brand">
+        <div class="mark">OP</div>
+        <div>
+          <h1>Office Promotion</h1>
+          <p class="sub">Live customer list for MAG, KID, and BOOK Books — tags show which WhatsApp or database each contact was found in, plus comments, instant search, and page-by-page browsing.</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn" id="loadBtn" type="button">Load / Sync Customers.xlsx</button>
+        <input id="fileInput" type="file" accept=".xlsx,.xlsm,.xls" hidden />
+        <button class="btn secondary" id="exportBtn" type="button">Export CSV</button>
+        <button class="btn secondary" id="clearFilters" type="button">Clear filters</button>
+      </div>
+    </header>
+
+    <nav class="links" aria-label="Quick open">
+      <a href="WhatsApp_Profiles_Dashboard.html">Office Promotion Portal</a>
+      <a href="Customers.xlsx">Customers.xlsx</a>
+      <a href="Memories.md">Memories.md</a>
+      <a href="BOOK_Books_Price_List.pdf">Books price list (PDF)</a>
+      <span class="sep">•</span>
+      <span class="sep">Open this page from Customers_Dashboard.html in the project folder — no server needed.</span>
+    </nav>
+
+    <section class="cards" id="cards"></section>
+
+    <div class="toolbar">
+      <div class="tabs" id="tabs"></div>
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="#5B7077" stroke-width="2"/>
+          <path d="M20 20l-3.5-3.5" stroke="#5B7077" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input id="search" type="search" placeholder="Search name, phone, city, comment…" autocomplete="off" />
+      </label>
+    </div>
+
+    <div class="filter-groups" id="pills"></div>
+    <p class="meta-line" id="meta"></p>
+    <div class="pager" id="pagerTop" hidden></div>
+    <div class="list" id="list"></div>
+    <div class="pager bottom" id="pagerBottom" hidden></div>
+    <footer>Office Promotion workspace on Office PC — Demo Bank payment details and official prices are in Memories.md.</footer>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="customers_data.js"></script>
+  <script>
+    const PRODUCT_TAGS = [
+      "MAG Web", "MAG Hard Copy", "KID Web", "KID Hard Copy",
+      "Books", "Pre-Customer", "Interested", "Social Media",
+      "WhatsApp",
+      "Hard Copy Active", "Hard Copy Expire", "Print Eligible", "Office Staff"
+    ];
+    const SOURCE_TAGS = [
+      "DB: MAG", "DB: KID",
+      "WA: Promotion", "WA: Book House", "WA: Sunrise Monthly",
+      "WA: Kids Digest", "WA: MAG"
+    ];
+    const TAGS = PRODUCT_TAGS.concat(SOURCE_TAGS);
+    const PAGE_SIZE = 100;
+    const TABS = [
+      { id: "all", label: "All Customers", tag: null },
+      { id: "mag-web", label: "MAG Web", tag: "MAG Web" },
+      { id: "mag-hard", label: "MAG Hard Copy", tag: "MAG Hard Copy" },
+      { id: "kid-web", label: "KID Web", tag: "KID Web" },
+      { id: "kid-hard", label: "KID Hard Copy", tag: "KID Hard Copy" },
+      { id: "books", label: "BOOK Books", tag: "Books" }
+    ];
+    const CARD_DEFS = [
+      { key: "total", label: "Total Customers", tag: null, cls: "total" },
+      { key: "MAG Web", label: "MAG Web", tag: "MAG Web" },
+      { key: "MAG Hard Copy", label: "MAG Hard Copy", tag: "MAG Hard Copy" },
+      { key: "KID Web", label: "KID Web", tag: "KID Web" },
+      { key: "KID Hard Copy", label: "KID Hard Copy", tag: "KID Hard Copy" },
+      { key: "Books", label: "BOOK Books", tag: "Books" },
+      { key: "Interested", label: "Interested", tag: "Interested" },
+      { key: "Pre-Customer", label: "Pre-Customer", tag: "Pre-Customer" },
+      { key: "Social Media", label: "Social Media", tag: "Social Media" },
+      { key: "WhatsApp", label: "WhatsApp", tag: "WhatsApp" },
+      { key: "Hard Copy Active", label: "Hard Copy Active", tag: "Hard Copy Active" },
+      { key: "Hard Copy Expire", label: "Hard Copy Expire", tag: "Hard Copy Expire" },
+      { key: "Print Eligible", label: "Print Eligible", tag: "Print Eligible" }
+    ];
+
+    const WEB_STATUS_CHIPS = [
+      { tag: "MAG Web Active", label: "Active" },
+      { tag: "MAG Web Near to Expire", label: "Near to Expire" },
+      { tag: "MAG Web Expired", label: "Expired" },
+      { tag: "MAG Web Pending Payment", label: "Pending Payment" },
+      { tag: "MAG Web Registered", label: "Registered / No Plan" }
+    ];
+    const WEB_STATUS_FROM_TAG = Object.fromEntries(WEB_STATUS_CHIPS.map((c) => [c.tag, c.label]));
+
+    const state = {
+      customers: [],
+      updatedAt: "",
+      tab: "all",
+      activeTags: new Set(),
+      query: "",
+      page: 1
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function normalize(data) {
+      const src = data && typeof data === "object" ? data : {};
+      const list = Array.isArray(src.customers) ? src.customers : [];
+      return {
+        updatedAt: src.updatedAt || "",
+        customers: list.map((c) => ({
+          id: c.id || "",
+          dateAdded: c.dateAdded || "",
+          name: c.name || "",
+          phone: c.phone || "",
+          city: c.city || "",
+          tags: Array.isArray(c.tags)
+            ? c.tags.map((t) => String(t).trim()).filter(Boolean)
+            : String(c.tags || "").split(/[,;]/).map((t) => t.trim()).filter(Boolean),
+          source: c.source || "",
+          status: c.status || "",
+          comment: c.comment || "",
+          sheet: c.sheet || "",
+          magWebStatus: c.magWebStatus || "",
+          magWebPlan: c.magWebPlan || "",
+          magWebStart: c.magWebStart || "",
+          magWebExpiry: c.magWebExpiry || "",
+          magWebSpend: c.magWebSpend || ""
+        })).map((c) => {
+          if (!c.magWebStatus) {
+            for (const [tag, label] of Object.entries(WEB_STATUS_FROM_TAG)) {
+              if (hasTag(c, tag)) { c.magWebStatus = label; break; }
+            }
+          }
+          return c;
+        })
+      };
+    }
+
+    function hasTag(customer, tag) {
+      return customer.tags.some((t) => t.toLowerCase() === String(tag).toLowerCase());
+    }
+
+    function countTag(tag) {
+      if (!tag) return state.customers.length;
+      return state.customers.filter((c) => hasTag(c, tag)).length;
+    }
+
+    function filtered() {
+      const tab = TABS.find((t) => t.id === state.tab);
+      const q = state.query.trim().toLowerCase();
+      return state.customers.filter((c) => {
+        if (tab && tab.tag && !hasTag(c, tab.tag)) return false;
+        if (state.activeTags.size) {
+          for (const tag of state.activeTags) {
+            if (!hasTag(c, tag)) return false;
+          }
+        }
+        if (!q) return true;
+        const blob = [c.id, c.dateAdded, c.name, c.phone, c.city, c.tags.join(" "), c.source, c.status, c.comment, c.magWebStatus, c.magWebPlan, c.magWebStart, c.magWebExpiry]
+          .join(" ").toLowerCase();
+        return blob.includes(q);
+      });
+    }
+
+    function renderCards() {
+      $("cards").innerHTML = CARD_DEFS.map((d) => `
+        <article class="card ${d.cls || ""}">
+          <div class="label">${d.label}</div>
+          <div class="num">${countTag(d.tag)}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderTabs() {
+      $("tabs").innerHTML = TABS.map((t) =>
+        `<button type="button" class="tab ${state.tab === t.id ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`
+      ).join("");
+    }
+
+    function renderPills() {
+      const btn = (tag) =>
+        `<button type="button" class="pill ${state.activeTags.has(tag) ? "on" : ""}" data-tag="${tag}">${tag}</button>`;
+      const webPills = state.tab === "mag-web" ? `
+        <div class="filter-group">
+          <div class="pill-label">MAG Web membership</div>
+          <div class="pills">${WEB_STATUS_CHIPS.map((c) => `<button type="button" class="pill ${state.activeTags.has(c.tag) ? "on" : ""}" data-tag="${c.tag}">${c.label}</button>`).join("")}</div>
+        </div>` : "";
+      $("pills").innerHTML = `
+        <div class="filter-group">
+          <div class="pill-label">Products &amp; status</div>
+          <div class="pills">${PRODUCT_TAGS.map(btn).join("")}</div>
+        </div>
+        ${webPills}
+        <div class="filter-group">
+          <div class="pill-label">Found in</div>
+          <div class="pills">${SOURCE_TAGS.map(btn).join("")}</div>
+        </div>`;
+    }
+
+    function badge(tag) {
+      const known = TAGS.includes(tag) ? tag : "unknown";
+      const attr = TAGS.includes(tag) ? tag : "unknown";
+      return `<span class="badge ${TAGS.includes(tag) ? "" : "unknown"}" data-tag="${attr}">${escapeHtml(tag)}</span>`;
+    }
+
+    function webStatusClass(status) {
+      const s = String(status || "");
+      if (s === "Near to Expire") return "web-near";
+      if (s === "Active") return "web-active";
+      if (s === "Expired") return "web-expired";
+      if (s === "Pending Payment") return "web-pending";
+      if (s === "Registered / No Plan") return "web-registered";
+      return "";
+    }
+
+    function statusBadges(c) {
+      const bits = [];
+      if (c.status) bits.push(`<span class="status">${escapeHtml(c.status)}</span>`);
+      if (c.magWebStatus && c.magWebStatus !== c.status) {
+        bits.push(`<span class="status ${webStatusClass(c.magWebStatus)}">${escapeHtml(c.magWebStatus)}</span>`);
+      } else if (!c.status && c.magWebStatus) {
+        bits.push(`<span class="status ${webStatusClass(c.magWebStatus)}">${escapeHtml(c.magWebStatus)}</span>`);
+      }
+      return bits.join(" ");
+    }
+
+    function webDatesLine(c) {
+      if (!c.magWebStatus && !c.magWebPlan && !c.magWebExpiry) return "";
+      const parts = [c.magWebPlan, c.magWebStart && c.magWebExpiry ? `${c.magWebStart} to ${c.magWebExpiry}` : (c.magWebExpiry ? `expires ${c.magWebExpiry}` : "")].filter(Boolean);
+      return parts.length ? `<div class="web-dates">${escapeHtml(parts.join(" · "))}</div>` : "";
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function totalPages(n) {
+      return Math.max(1, Math.ceil(n / PAGE_SIZE));
+    }
+
+    function renderPagers(total, page, pages, from, to) {
+      const html = total
+        ? `<button type="button" data-page="prev" ${page <= 1 ? "disabled" : ""}>Previous</button>
+           <span class="page-info">Page ${page} of ${pages} · showing ${from}–${to} of ${total}</span>
+           <button type="button" data-page="next" ${page >= pages ? "disabled" : ""}>Next</button>`
+        : "";
+      ["pagerTop", "pagerBottom"].forEach((id) => {
+        const el = $(id);
+        el.innerHTML = html;
+        el.hidden = !total;
+      });
+    }
+
+    function goToPage(next, total) {
+      const pages = totalPages(total);
+      state.page = Math.min(pages, Math.max(1, next));
+      renderList();
+      const list = $("list");
+      if (list && list.scrollIntoView) {
+        list.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function exportCsv() {
+      const rows = filtered();
+      const headers = ["Customer ID","Date Added","Name","Phone / WhatsApp","City / Country","Tags","Source","Status","Comment"];
+      const escape = (v) => {
+        const s = String(v == null ? "" : v);
+        if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      };
+      const lines = [headers.join(",")];
+      rows.forEach((c) => {
+        lines.push([
+          c.id, c.dateAdded, c.name, c.phone, c.city,
+          (c.tags || []).join("; "), c.source, c.status, c.comment
+        ].map(escape).join(","));
+      });
+      const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Office_Promotion_Customers.csv";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      toast(`Exported ${rows.length} customer${rows.length === 1 ? "" : "s"} (current filters)`);
+    }
+
+    function renderList() {
+      const rows = filtered();
+      const tab = TABS.find((t) => t.id === state.tab);
+      const pages = totalPages(rows.length);
+      if (state.page > pages) state.page = pages;
+      if (state.page < 1) state.page = 1;
+      const start = rows.length ? (state.page - 1) * PAGE_SIZE : 0;
+      const pageRows = rows.slice(start, start + PAGE_SIZE);
+      const from = rows.length ? start + 1 : 0;
+      const to = start + pageRows.length;
+      const bits = [];
+      bits.push(state.updatedAt ? `Last updated: ${escapeHtml(state.updatedAt)}` : "No sync time yet");
+      bits.push(`${state.customers.length} in file`);
+      bits.push(`${rows.length} match${tab && tab.tag ? " in " + tab.label : ""}`);
+      if (rows.length) bits.push(`showing ${from}–${to}`);
+      if (state.activeTags.size) bits.push("filters: " + [...state.activeTags].join(", "));
+      $("meta").textContent = bits.join("  ·  ");
+
+      if (!state.customers.length) {
+        renderPagers(0, 1, 1, 0, 0);
+        $("list").innerHTML = `
+          <div class="empty-state">
+            <h2>No customers yet</h2>
+            <p>The list is empty on purpose — add real people on the <b>All Customers</b> tab of <b>Customers.xlsx</b>, then save and click <b>Load / Sync Customers.xlsx</b>.</p>
+            <p>Use tags such as MAG Web, Interested, Pre-Customer, or Social Media. Every person has a comment box for a short note.</p>
+          </div>`;
+        return;
+      }
+      if (!rows.length) {
+        renderPagers(0, 1, 1, 0, 0);
+        $("list").innerHTML = `
+          <div class="empty-state">
+            <h2>No match</h2>
+            <p>Nothing fits this tab, tag filter, or search. Clear filters or try another tab.</p>
+          </div>`;
+        return;
+      }
+      renderPagers(rows.length, state.page, pages, from, to);
+      $("list").innerHTML = pageRows.map((c) => `
+        <article class="row">
+          <div class="who">
+            <p class="name">${escapeHtml(c.name || "Unnamed")} ${statusBadges(c)}</p>
+            <div class="id">${escapeHtml([c.id, c.dateAdded].filter(Boolean).join("  ·  ") || "No ID yet")}</div>
+            ${webDatesLine(c)}
+            <div class="kv">
+              ${c.phone ? `<div><b>Phone / WhatsApp:</b> ${escapeHtml(c.phone)}</div>` : ""}
+              ${c.city ? `<div><b>City / Country:</b> ${escapeHtml(c.city)}</div>` : ""}
+              ${c.source ? `<div><b>Source:</b> ${escapeHtml(c.source)}</div>` : ""}
+            </div>
+          </div>
+          <div class="badges">${c.tags.length ? c.tags.map(badge).join("") : `<span class="badge unknown">No tags</span>`}</div>
+          <div class="comment-box">
+            <div class="lbl">Comment</div>
+            <div class="txt ${c.comment ? "" : "empty"}">${c.comment ? escapeHtml(c.comment) : "No comment yet — add a short note in Excel."}</div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function render() {
+      renderCards();
+      renderTabs();
+      renderPills();
+      renderList();
+    }
+
+    function setData(data, notice) {
+      const next = normalize(data);
+      state.customers = next.customers;
+      state.updatedAt = next.updatedAt;
+      state.page = 1;
+      render();
+      if (notice) toast(notice);
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error("Failed to load " + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensureXLSX() {
+      if (window.XLSX) return;
+      const sources = [
+        "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
+        "xlsx.full.min.js"
+      ];
+      let last;
+      for (const src of sources) {
+        try {
+          await loadScript(src);
+          if (window.XLSX) return;
+        } catch (err) {
+          last = err;
+        }
+      }
+      throw last || new Error("SheetJS could not be loaded");
+    }
+
+    function excelSerialToDate(n) {
+      if (typeof n !== "number" || !isFinite(n)) return "";
+      const utc = Math.round((n - 25569) * 86400 * 1000);
+      const d = new Date(utc);
+      if (isNaN(d.getTime())) return "";
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(d.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function cell(v) {
+      if (v == null || v === "") return "";
+      if (v instanceof Date) {
+        const y = v.getFullYear();
+        const m = String(v.getMonth() + 1).padStart(2, "0");
+        const d = String(v.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      if (typeof v === "number") return String(v);
+      return String(v).trim();
+    }
+
+    const HEADER_MAP = {
+      "customer id": "id",
+      "date added": "dateAdded",
+      "name": "name",
+      "phone / whatsapp": "phone",
+      "city / country": "city",
+      "tags": "tags",
+      "source": "source",
+      "status": "status",
+      "comment": "comment"
+    };
+    const SHEET_DEFAULT_TAG = {
+      "MAG Web": "MAG Web",
+      "MAG Hard Copy": "MAG Hard Copy",
+      "KID Web": "KID Web",
+      "KID Hard Copy": "KID Hard Copy",
+      "BOOK Books": "Books"
+    };
+    const CATEGORY_SHEETS = ["All Customers", "MAG Web", "MAG Hard Copy", "KID Web", "KID Hard Copy", "BOOK Books"];
+
+    function parseTags(raw) {
+      return String(raw || "").split(/[,;]/).map((t) => t.trim()).filter(Boolean)
+        .filter((t, i, arr) => arr.indexOf(t) === i);
+    }
+
+    function parseSheet(workbook, sheetName) {
+      const ws = workbook.Sheets[sheetName];
+      if (!ws) return [];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
+      if (!rows.length) return [];
+      const header = rows[0].map((h) => String(h || "").trim().toLowerCase());
+      const idx = {};
+      header.forEach((h, i) => { if (HEADER_MAP[h]) idx[HEADER_MAP[h]] = i; });
+      const people = [];
+      for (let r = 1; r < rows.length; r++) {
+        const row = rows[r] || [];
+        const get = (key) => {
+          const i = idx[key];
+          if (i == null) return "";
+          const v = row[i];
+          if (key === "dateAdded" && typeof v === "number") return excelSerialToDate(v);
+          return cell(v);
+        };
+        const rec = {
+          id: get("id"),
+          dateAdded: get("dateAdded"),
+          name: get("name"),
+          phone: get("phone"),
+          city: get("city"),
+          tags: parseTags(get("tags")),
+          source: get("source"),
+          status: get("status"),
+          comment: get("comment"),
+          sheet: sheetName
+        };
+        const empty = !rec.id && !rec.dateAdded && !rec.name && !rec.phone && !rec.city && !rec.tags.length && !rec.source && !rec.status && !rec.comment;
+        if (empty) continue;
+        const def = SHEET_DEFAULT_TAG[sheetName];
+        const product = new Set(["MAG Web", "MAG Hard Copy", "KID Web", "KID Hard Copy", "Books"]);
+        if (def && !rec.tags.includes(def) && !rec.tags.some((t) => product.has(t))) {
+          rec.tags = rec.tags.concat([def]);
+        }
+        people.push(rec);
+      }
+      return people;
+    }
+
+    function fingerprint(rec, i) {
+      if (rec.id) return "id:" + rec.id.toLowerCase();
+      const key = [rec.name, rec.phone, rec.dateAdded].map((x) => String(x || "").toLowerCase()).join("|");
+      return key === "||" ? "row:" + i + ":" + rec.sheet : "row:" + key;
+    }
+
+    function mergeSheets(workbook) {
+      const collected = [];
+      const seen = new Set();
+      CATEGORY_SHEETS.forEach((name) => {
+        parseSheet(workbook, name).forEach((rec, i) => {
+          const fp = fingerprint(rec, i);
+          if (seen.has(fp)) return;
+          seen.add(fp);
+          collected.push(rec);
+        });
+      });
+      return collected;
+    }
+
+    async function handleFile(file) {
+      try {
+        await ensureXLSX();
+        const buf = await file.arrayBuffer();
+        const workbook = XLSX.read(buf, { type: "array", cellDates: true });
+        const customers = mergeSheets(workbook);
+        const now = new Date();
+        const stamp = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Karachi",
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", hour12: false
+        }).format(now).replace(",", "");
+        setData({ updatedAt: stamp + " Asia/Karachi (loaded from Excel)", customers },
+          `Loaded ${customers.length} customer${customers.length === 1 ? "" : "s"} from ${file.name}`);
+      } catch (err) {
+        console.error(err);
+        toast("Could not read that Excel file. If you are offline, xlsx.full.min.js should be in this folder.");
+      }
+    }
+
+    function bind() {
+      $("tabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tab]");
+        if (!btn) return;
+        state.tab = btn.getAttribute("data-tab");
+        state.page = 1;
+        render();
+      });
+      $("pills").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tag]");
+        if (!btn) return;
+        const tag = btn.getAttribute("data-tag");
+        if (state.activeTags.has(tag)) state.activeTags.delete(tag);
+        else state.activeTags.add(tag);
+        state.page = 1;
+        render();
+      });
+      $("search").addEventListener("input", (e) => {
+        state.query = e.target.value;
+        state.page = 1;
+        renderList();
+      });
+      $("clearFilters").addEventListener("click", () => {
+        state.tab = "all";
+        state.activeTags.clear();
+        state.query = "";
+        state.page = 1;
+        $("search").value = "";
+        render();
+      });
+      $("exportBtn").addEventListener("click", exportCsv);
+      const onPager = (e) => {
+        const btn = e.target.closest("[data-page]");
+        if (!btn || btn.disabled) return;
+        const total = filtered().length;
+        if (btn.getAttribute("data-page") === "prev") goToPage(state.page - 1, total);
+        else goToPage(state.page + 1, total);
+      };
+      $("pagerTop").addEventListener("click", onPager);
+      $("pagerBottom").addEventListener("click", onPager);
+      $("loadBtn").addEventListener("click", () => $("fileInput").click());
+      $("fileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleFile(file);
+        e.target.value = "";
+      });
+    }
+
+    bind();
+    setData(window.CUSTOMERS_DATA || { updatedAt: "", customers: [] });
+  </script>
+</body>
+</html>

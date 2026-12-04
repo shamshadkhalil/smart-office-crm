@@ -1,0 +1,12 @@
+{
+  "_note": "Copy to meta_webhook_config.json and fill in your own values. The real file is git-ignored. The server creates a blank one on first run.",
+  "meta_verify_token": "<choose-a-random-verify-token>",
+  "meta_app_secret": "<your-meta-app-secret>",
+  "ai_webhook_url": "<optional-https-url-of-your-ai-assistant-webhook>",
+  "ai_webhook_secret": "<optional-bearer-token-for-that-webhook>",
+  "meta_reply_secret": "<random-secret-the-assistant-uses-to-call-POST-/meta-reply>",
+  "graph_api_version": "v21.0",
+  "page_tokens": { "<facebook-page-id>": "<long-lived-page-access-token>" },
+  "allowed_page_ids": ["<facebook-page-id>"],
+  "instagram_account_ids": []
+}

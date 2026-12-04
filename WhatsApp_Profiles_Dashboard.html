@@ -1,0 +1,3277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="data:,">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Office Promotion Portal</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --paper: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --teal: #0f766e;
+      --teal-2: #0d9488;
+      --indigo: #4f46e5;
+      --indigo-2: #6366f1;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --high: #be123c;
+      --high-soft: #fff1f2;
+      --gold: #c4a35a;
+      --sidebar-text: #cbd5e1;
+      --sidebar-dim: #94a3b8;
+      --shadow: 0 1px 2px rgba(15,23,42,.06), 0 10px 28px rgba(15,23,42,.05);
+      --radius: 16px;
+      --bar: 68px;
+      --side: 280px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Source Sans 3", system-ui, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    a { color: var(--teal); }
+    button, input, select { font-family: inherit; font-size: inherit; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      height: var(--bar);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 0 22px;
+      margin-left: var(--side);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .mark {
+      width: 40px; height: 40px; border-radius: 12px; flex: none;
+      background: linear-gradient(160deg, #0f766e, #4f46e5);
+      color: #fff; display: grid; place-items: center;
+      font-size: 13px; font-weight: 800; letter-spacing: .04em;
+      box-shadow: 0 8px 18px rgba(79,70,229,.28);
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -.02em; font-weight: 800; }
+    .brand .sub { display: block; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn {
+      appearance: none; border: 0; cursor: pointer;
+      background: linear-gradient(180deg, #0f766e, #0d5e58);
+      color: #fff; padding: 9px 14px; border-radius: 12px;
+      font-weight: 700; font-size: 14px;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15,118,110,.28); }
+    .btn.secondary {
+      background: #fff; color: var(--ink); border: 1px solid var(--line);
+      box-shadow: none;
+    }
+    .btn.secondary:hover { background: #f8fafc; box-shadow: 0 6px 14px rgba(15,23,42,.08); }
+    .icon-btn {
+      display: none; appearance: none; border: 1px solid var(--line);
+      background: #fff; width: 40px; height: 40px; border-radius: 12px; cursor: pointer;
+      font-size: 18px;
+    }
+    .loading-chip {
+      display: none; align-items: center; gap: 8px;
+      color: var(--muted); font-size: 13px; font-weight: 700;
+    }
+    .loading-chip.on { display: inline-flex; }
+    .loading-chip .spin {
+      width: 12px; height: 12px; border-radius: 50%;
+      border: 2px solid #c7d2fe; border-top-color: #4f46e5;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--side);
+      background: linear-gradient(180deg, #0b1220 0%, #1e1b4b 52%, #0f172a 100%);
+      color: var(--sidebar-text);
+      z-index: 40; display: flex; flex-direction: column;
+      padding: 20px 12px 24px;
+      overflow: auto;
+      box-shadow: 8px 0 32px rgba(15,23,42,.18);
+    }
+    .sidebar .side-brand {
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding: 6px 12px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      margin-bottom: 14px;
+    }
+    .sidebar .side-brand b { color: #fff; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
+    .sidebar .side-brand span { font-size: 12px; color: var(--sidebar-dim); font-weight: 600; }
+
+    .nav-item, .nav-sub, .nav-parent {
+      width: 100%; text-align: left; border: 0; background: transparent;
+      color: var(--sidebar-text); cursor: pointer; border-radius: 12px;
+      position: relative;
+    }
+    .nav-item, .nav-parent {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 12px; font-size: 15px; font-weight: 700;
+    }
+    .nav-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-ico {
+      width: 22px; height: 22px; flex: none;
+      display: grid; place-items: center; opacity: .9;
+    }
+    .nav-ico svg { width: 20px; height: 20px; display: block; }
+    .nav-item:hover, .nav-parent:hover, .nav-sub:hover {
+      background: rgba(255,255,255,.07); color: #fff;
+    }
+    .nav-item.active, .nav-sub.active {
+      background: linear-gradient(90deg, rgba(99,102,241,.32), rgba(20,184,166,.12));
+      color: #fff;
+      box-shadow: inset 3px 0 0 #a5b4fc, 0 0 22px rgba(129,140,248,.28);
+    }
+    .nav-item.active::before, .nav-sub.active::before {
+      content: "";
+      position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
+      border-radius: 99px;
+      background: #c7d2fe;
+      box-shadow: 0 0 12px #818cf8, 0 0 2px #fff;
+    }
+    .nav-parent .chev {
+      font-size: 11px; color: var(--sidebar-dim);
+      transition: transform .25s ease;
+    }
+    .nav-parent.open .chev { transform: rotate(180deg); color: #fff; }
+    .nav-group {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows .28s ease;
+    }
+    .nav-group.open { grid-template-rows: 1fr; }
+    .nav-group-inner { overflow: hidden; padding: 2px 0 10px 4px; }
+    .nav-sub {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 12px 10px 16px; font-size: 14.5px; font-weight: 650;
+    }
+    .nav-sub .nav-left { flex: 1; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: .04em;
+      text-transform: uppercase; padding: 3px 7px; border-radius: 999px; flex: none;
+    }
+    .pill.green { background: #065f46; color: #a7f3d0; }
+    .pill.slate { background: #334155; color: #cbd5e1; }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #34d399;
+      box-shadow: 0 0 0 0 rgba(52,211,153,.75);
+      animation: pulseDot 1.8s ease-out infinite;
+    }
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(52,211,153,.7); }
+      70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); }
+      100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); }
+    }
+
+    .scrim {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 35;
+    }
+    main {
+      margin-left: var(--side);
+      padding: 26px 28px 72px;
+      min-height: calc(100vh - var(--bar));
+    }
+    h2.page {
+      margin: 0 0 6px; font-size: 26px; letter-spacing: -.03em; font-weight: 800;
+    }
+    .crumb { margin: 0 0 20px; color: var(--muted); font-size: 14px; font-weight: 600; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #app.fade-in { animation: fadeSlideIn .38s ease both; }
+    .boot-loading {
+      padding: 48px 16px; text-align: center; color: var(--muted); font-weight: 700;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+      gap: 12px; margin-bottom: 22px;
+    }
+    .metric {
+      position: relative; overflow: hidden;
+      background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px 16px 14px; box-shadow: var(--shadow); cursor: pointer;
+      text-align: left; width: 100%;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .metric::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #0d9488, #6366f1);
+    }
+    .metric.teal::before { background: linear-gradient(90deg, #14b8a6, #0f766e); }
+    .metric.indigo::before { background: linear-gradient(90deg, #818cf8, #4f46e5); }
+    .metric.amber::before, .metric.warn::before { background: linear-gradient(90deg, #fbbf24, #d97706); }
+    .metric.rose::before, .metric.danger::before { background: linear-gradient(90deg, #fb7185, #e11d48); }
+    .metric.blue::before { background: linear-gradient(90deg, #60a5fa, #2563eb); }
+    .metric.emerald::before { background: linear-gradient(90deg, #34d399, #059669); }
+    .metric:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(15,23,42,.1);
+    }
+    .metric.teal:hover { box-shadow: 0 14px 28px rgba(13,148,136,.22); }
+    .metric.indigo:hover { box-shadow: 0 14px 28px rgba(79,70,229,.22); }
+    .metric.amber:hover, .metric.warn:hover { box-shadow: 0 14px 28px rgba(217,119,6,.2); }
+    .metric.rose:hover, .metric.danger:hover { box-shadow: 0 14px 28px rgba(225,29,72,.2); }
+    .metric.blue:hover { box-shadow: 0 14px 28px rgba(37,99,235,.2); }
+    .metric.emerald:hover { box-shadow: 0 14px 28px rgba(5,150,105,.2); }
+    .metric .label {
+      color: var(--muted); font-size: 12px; font-weight: 800;
+      letter-spacing: .04em; text-transform: uppercase;
+    }
+    .metric .num {
+      font-size: 34px; font-weight: 800; letter-spacing: -.04em;
+      margin-top: 4px; line-height: 1.1;
+    }
+    .metric.warn { background: var(--amber-soft); border-color: #fde68a; }
+    .metric.danger { background: var(--high-soft); border-color: #fecaca; }
+    .metric.danger .num, .metric.danger .label { color: var(--high); }
+    .metric.warn .num, .metric.warn .label { color: var(--amber); }
+    .metric.teal.filled, .metric.teal.fill {
+      background: linear-gradient(160deg, #0f766e, #115e59);
+      border-color: transparent; color: #fff;
+    }
+    .metric.teal.filled .label, .metric.teal.fill .label { color: rgba(255,255,255,.78); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .card[data-jump]:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(15,23,42,.1); }
+    .card h3 { margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+    .card h3 .pill { margin-left: 8px; vertical-align: middle; }
+    .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; padding: 4px 0; }
+    .kv span { color: var(--muted); }
+    .kv b { font-weight: 800; }
+    .kv-note { font-size: 12px; color: var(--muted); font-weight: 600; margin: -2px 0 6px; }
+    .pill.ideas-count {
+      background: linear-gradient(180deg, #5b21b6, #4c1d95);
+      color: #fde68a; min-width: 1.55em; justify-content: center;
+      box-shadow: 0 0 12px rgba(245, 158, 11, .25);
+    }
+    .idea-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+    .idea-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+    .idea-summary { margin: 8px 0 0; font-size: 15px; line-height: 1.5; }
+    .idea-hook { margin-top: 8px; font-size: 14.5px; color: var(--ink); }
+    .idea-hook span { color: var(--muted); font-weight: 800; letter-spacing: .03em; text-transform: uppercase; font-size: 11.5px; margin-right: 6px; }
+    .idea-list { display: flex; flex-direction: column; gap: 12px; }
+
+    details.notes {
+      margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px;
+    }
+    details.notes summary {
+      cursor: pointer; list-style: none; font-size: 13.5px; font-weight: 800;
+      color: var(--muted); user-select: none;
+    }
+    details.notes summary::-webkit-details-marker { display: none; }
+    details.notes summary::before { content: "▸ "; display: inline-block; transition: transform .2s ease; }
+    details.notes[open] summary::before { transform: rotate(90deg); }
+    details.notes .notes-body {
+      display: grid; grid-template-rows: 0fr; opacity: 0;
+      transition: grid-template-rows .28s ease, opacity .25s ease, margin .25s ease;
+    }
+    details.notes[open] .notes-body { grid-template-rows: 1fr; opacity: 1; margin-top: 8px; }
+    details.notes .notes-inner { overflow: hidden; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+    .section-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 10px; margin: 22px 0 12px;
+    }
+    .section-head h3 {
+      margin: 0; font-size: 22px; letter-spacing: -.02em; color: var(--ink); font-weight: 800;
+    }
+    .toolbar, .pills, .tabs, .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toolbar { justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+    .tab, .filter-pill {
+      appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: 8px 12px; border-radius: 999px; cursor: pointer; font-size: 13.5px; font-weight: 700;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .tab:hover, .filter-pill:hover { transform: translateY(-1px); }
+    .tab.active, .filter-pill.on { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .search {
+      flex: 1; min-width: 200px; max-width: 420px;
+      display: flex; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px;
+    }
+    .search input { border: 0; outline: 0; width: 100%; background: transparent; font-size: 15px; color: var(--ink); }
+    .meta { color: var(--muted); font-size: 13.5px; margin: 0 0 12px; font-weight: 600; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row, .action-card, .order-card, .post-group {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px;
+    }
+    .action-card.high { border-color: #fecaca; background: #fff8f8; }
+    .row { display: grid; grid-template-columns: 1.1fr 1.5fr .9fr; gap: 10px 14px; }
+    .name { margin: 0; font-size: 16px; font-weight: 800; }
+    .id, .dim { color: var(--muted); font-size: 13.5px; margin-top: 2px; line-height: 1.45; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px;
+      border-radius: 999px; color: #fff; letter-spacing: .02em; margin: 0 4px 4px 0;
+    }
+    .badge.teal, .badge[data-tag="MAG Web"], .badge[data-tag="MAG Hard Copy"] { background: var(--teal-2); }
+    .badge[data-tag="KID Web"], .badge[data-tag="KID Hard Copy"], .badge.ok, .badge.dispatched, .badge.converted { background: var(--ok); }
+    .badge[data-tag="Books"], .badge.day15, .badge.due { background: #8a6a2f; }
+    .badge[data-tag="Interested"], .badge.warm, .badge.high, .badge.pending, .badge.against, .badge.delete { background: #c05621; }
+    .badge[data-tag="Social Media"], .badge.fb, .badge.new, .badge.day7 { background: #2b6cb0; }
+    .badge[data-tag="WhatsApp"], .badge.active, .badge.day1 { background: #0f766e; }
+    .badge[data-tag="Office Staff"] { background: #0f172a; }
+    .badge[data-tag="DB: MAG"], .badge[data-tag="DB: KID"] { background: #334155; }
+    .badge[data-tag="WA: Promotion"], .badge[data-tag="WA: Book House"],
+    .badge[data-tag="WA: Sunrise Monthly"], .badge[data-tag="WA: Kids Digest"],
+    .badge[data-tag="WA: MAG"] { background: #115e59; }
+    .badge[data-tag="Pre-Customer"], .badge[data-tag="Hard Copy Expire"], .badge.readonly, .badge.slate { background: #64748b; }
+    .badge[data-tag="Hard Copy Active"], .badge[data-tag="Print Eligible"] { background: #0f766e; }
+    .badge.medium, .badge.hide, .badge.review { background: var(--amber); color: #fff; }
+    .badge.needs, .badge.count { background: var(--high); }
+    .badge.count.zero { background: #64748b; }
+    .badge.ig { background: #9b2c6b; }
+    .badge.day3 { background: var(--teal-2); }
+    .badge.unknown { background: #94a3b8; }
+
+    .badge.cat, .badge.category {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .badge.src-wa1 { background: #047857; color: #ecfdf5; }
+    .badge.src-wa2 { background: #0284c7; color: #f0f9ff; }
+    .badge.src-wa3 { background: #4f46e5; color: #eef2ff; }
+    .badge.src-wa4 { background: #c2410c; color: #fff7ed; }
+    .badge.src-fb { background: #1877f2; color: #fff; }
+    .badge.src-ig { background: #db2777; color: #fff; }
+    .badge.src-web { background: #0f766e; color: #ecfdf5; }
+    .badge.src-other { background: #334155; color: #e2e8f0; }
+    .source-filter {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      padding: 6px 12px 6px 14px; flex: none;
+    }
+    .source-filter .sf-label {
+      font-size: 11px; font-weight: 800; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--muted); white-space: nowrap;
+    }
+    .source-filter select {
+      border: 0; outline: 0; background: transparent;
+      font-weight: 700; font-size: 13.5px; color: var(--ink);
+      max-width: 260px; cursor: pointer;
+    }
+    .phone-link { color: var(--teal); font-weight: 700; text-decoration: none; }
+    .phone-link:hover { text-decoration: underline; }
+    .wa-open {
+      display: inline-flex; align-items: center;
+      background: #047857; color: #fff !important;
+      text-decoration: none; font-size: 11.5px; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px; margin: 0 0 0 6px;
+      letter-spacing: .02em; white-space: nowrap; vertical-align: middle;
+    }
+    .wa-open:hover { background: #065f46; }
+    .track-pill {
+      display: inline-flex; align-items: center;
+      font-size: 9px; font-weight: 800; letter-spacing: .06em;
+      padding: 1px 6px; border-radius: 999px; margin-left: 6px;
+      vertical-align: middle;
+    }
+    .track-pill.active { background: #d1fae5; color: #065f46; }
+    .track-pill.paused { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+    .filter-pill.on .track-pill.active { background: #ecfdf5; color: #064e3b; }
+    .filter-pill.on .track-pill.paused { background: rgba(255,255,255,.22); color: #e2e8f0; border-color: rgba(255,255,255,.28); }
+    .src-count { font-weight: 800; opacity: .7; margin-left: 2px; }
+    .paused-banner {
+      background: #fffbeb; color: #92400e;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px; font-weight: 700;
+      margin: 0 0 12px;
+    }
+    .instruct-box {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .instruct-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 6px;
+    }
+    .instruct-label {
+      font-size: 11px; font-weight: 800; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .instruct-status { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+    .instruct-status.saved { color: var(--ok); }
+    .instruct-status.pending { color: var(--amber); }
+    .instruct-status.err { color: var(--rose); }
+    .instruct-preview {
+      font-size: 13px; color: #334155; background: #ecfdf5;
+      border: 1px solid #a7f3d0; border-radius: 8px;
+      padding: 6px 8px; margin: 0 0 8px; font-weight: 650;
+    }
+    .instruct-text {
+      width: 100%; min-height: 58px; resize: vertical;
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 8px 10px; background: #fff; color: var(--ink);
+      font-size: 14px; line-height: 1.45;
+    }
+    .instruct-text:focus { outline: 0; border-color: #5eead4; box-shadow: 0 0 0 3px #ccfbf1; }
+    .instruct-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .btn.instruct-save { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+
+    .status { font-size: 12px; font-weight: 800; color: var(--teal); margin-left: 6px; }
+    .status.web-active { color: #1E6B48; }
+    .status.web-near {
+      display: inline-block; font-size: 11px; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+      background: #FFF4E0; color: #8A4B08;
+    }
+    .status.web-expired { color: #64748b; }
+    .status.web-pending { color: #8A4B08; }
+    .status.web-registered { color: #64748b; }
+    .filter-pill[data-ctag="MAG Web Near to Expire"].on { background: #C97800; color: #fff; border-color: #C97800; }
+    .filter-pill[data-ctag="MAG Web Active"].on { background: #1E6B48; color: #fff; border-color: #1E6B48; }
+    .filter-pill[data-ctag="MAG Web Expired"].on { background: #7A8A90; color: #fff; border-color: #7A8A90; }
+    .filter-pill[data-ctag="MAG Web Pending Payment"].on { background: #A15C00; color: #fff; border-color: #A15C00; }
+    .filter-pill[data-ctag="MAG Web Registered"].on { background: #5C6B70; color: #fff; border-color: #5C6B70; }
+    .web-dates { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .comment-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+    .comment-box .lbl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .comment-box .txt { margin-top: 3px; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; }
+    .comment-box .empty { color: #94a3b8; font-style: italic; }
+    .order-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .earn-bar {
+      display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px;
+      margin: 0 0 16px;
+    }
+    .earn-card {
+      position: relative; overflow: hidden;
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px 18px 14px; box-shadow: var(--shadow);
+    }
+    .earn-card::before {
+      content: ""; position: absolute; left: 0; top: 0; right: 0; height: 4px;
+    }
+    .earn-card.total {
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 70%);
+    }
+    .earn-card.total::before { background: linear-gradient(90deg, #14b8a6, #0f766e); }
+    .earn-card.online::before { background: linear-gradient(90deg, #818cf8, #4f46e5); }
+    .earn-card.cod::before { background: linear-gradient(90deg, #fbbf24, #d97706); }
+    .earn-label {
+      font-size: 12px; font-weight: 800; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .earn-num {
+      margin-top: 4px; font-size: 28px; font-weight: 800;
+      letter-spacing: -.03em; color: var(--ink); line-height: 1.15;
+    }
+    .earn-card.total .earn-num { color: var(--teal); font-size: 32px; }
+    .earn-sub { margin-top: 6px; font-size: 13.5px; font-weight: 700; color: var(--muted); line-height: 1.4; }
+    .earn-pending {
+      margin: -4px 0 16px; font-size: 13.5px; font-weight: 700; color: var(--amber);
+    }
+    @media (max-width: 800px) { .earn-bar { grid-template-columns: 1fr; } .earn-card.total .earn-num { font-size: 28px; } }
+    .order-card { display: flex; flex-direction: column; gap: 8px; }
+    .order-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .order-items {
+      background: #f8fafc; border: 1px solid var(--line);
+      border-left: 4px solid var(--teal-2); border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .order-items .lbl, .order-amt-block .lbl {
+      font-size: 11px; font-weight: 800; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .order-items .val { margin-top: 3px; font-size: 16.5px; font-weight: 800; color: var(--ink); line-height: 1.4; }
+    .order-amt-block { margin-top: 2px; }
+    .order-amt { margin-top: 2px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--teal); }
+    .pay-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 800; letter-spacing: .03em;
+      padding: 5px 11px; border-radius: 999px; color: #fff; margin: 0 4px 0 0;
+    }
+    .pay-tag.slip { background: var(--indigo); }
+    .pay-tag.cod { background: var(--amber); }
+    .pay-tag.pending { background: #64748b; }
+    .slip-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 6px; text-decoration: none; color: var(--indigo);
+      font-weight: 800; font-size: 13.5px;
+    }
+    .slip-link:hover { text-decoration: underline; }
+    .slip-thumb {
+      width: 52px; height: 52px; object-fit: cover; border-radius: 10px;
+      border: 1px solid var(--line); background: #fff; flex: none;
+    }
+    .order-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 2px; }
+    .profile-btn {
+      appearance: none; border: 1px solid #99f6e4; background: #f0fdfa;
+      color: var(--teal); cursor: pointer; border-radius: 12px;
+      padding: 8px 14px; font-weight: 800; font-size: 14px;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .profile-btn:hover { background: #ccfbf1; transform: translateY(-1px); }
+    .profile-missing { color: var(--muted); font-size: 13.5px; font-weight: 700; }
+    .empty {
+      text-align: center; background: #fff; border: 1px dashed var(--line);
+      border-radius: 16px; padding: 40px 16px; color: var(--muted);
+    }
+    .empty h3 { margin: 0 0 6px; color: var(--ink); font-size: 20px; }
+    .empty p { margin: 0; font-size: 15px; }
+    .empty .btn { margin-top: 16px; display: inline-block; width: auto; }
+    .empty .spin {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid #c7d2fe; border-top-color: #4f46e5;
+      animation: spin .7s linear infinite;
+      display: inline-block; vertical-align: middle; margin-right: 8px;
+    }
+    .empty h3 { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    table.data { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+    table.data th, table.data td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14.5px; vertical-align: top; }
+    table.data th { background: #0f172a; color: #fff; font-size: 12.5px; letter-spacing: .03em; }
+    table.data tr:last-child td { border-bottom: 0; }
+    .pager { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 8px 0 12px; }
+    .pager button {
+      appearance: none; border: 1px solid var(--line); background: #fff; color: var(--indigo);
+      padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .pager button:disabled { opacity: .45; cursor: default; }
+    .pager .page-info { color: var(--muted); font-size: 13.5px; font-weight: 700; }
+    .ro-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #0f172a; color: #fff; font-size: 12px; font-weight: 800;
+      letter-spacing: .04em; text-transform: uppercase;
+      padding: 6px 12px; border-radius: 999px;
+    }
+    .filter-group { margin-bottom: 12px; }
+    .pill-label { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 0 0 6px; }
+    .toast {
+      position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #fff;
+      padding: 12px 16px; border-radius: 12px; display: none; z-index: 50; font-weight: 700; font-size: 14.5px;
+      box-shadow: 0 12px 30px rgba(15,23,42,.25);
+    }
+
+    .btn-short { display: none; }
+    @media (max-width: 720px) {
+      .topbar { padding: 0 10px; gap: 8px; flex-wrap: nowrap; }
+      .brand { min-width: 0; flex: 1; }
+      .brand > div { min-width: 0; }
+      .brand .sub, .brand-rest { display: none; }
+      .brand h1 {
+        font-size: 14.5px; white-space: nowrap;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      .top-actions { flex-wrap: nowrap; flex: none; }
+      .btn { padding: 8px 10px; font-size: 13px; }
+      .btn-full { display: none; }
+      .btn-short { display: inline; }
+    }
+    @media (max-width: 980px) {
+      .topbar, main { margin-left: 0; }
+      .sidebar { transform: translateX(-110%); transition: transform .28s ease; }
+      body.nav-open .sidebar { transform: none; }
+      .icon-btn { display: grid; place-items: center; }
+      body.nav-open .scrim { display: block; }
+      .row { grid-template-columns: 1fr; }
+      .metric .num { font-size: 32px; }
+      h2.page { font-size: 24px; }
+      main { padding: 20px 16px 72px; }
+    }
+      /* ---- Portal cards (Need Reply / Follow-up / Activity) ---- */
+    .pcard {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px 18px; box-shadow: 0 1px 2px rgba(15,23,42,.04);
+      animation: pcIn .35s ease both; overflow: hidden;
+      transition: max-height .38s ease, opacity .3s ease, transform .35s ease, padding .38s ease, margin .38s ease, border-width .38s ease, box-shadow .2s ease;
+    }
+    .pcard:hover { box-shadow: 0 8px 22px rgba(15,23,42,.08); }
+    .pcard.high { border-color: #fecaca; background: #fffafa; }
+    .pcard.is-done { opacity: .82; background: #f8fafc; }
+    .pcard.pc-leaving { opacity: 0; transform: translateX(36px) scale(.98); max-height: 0 !important; padding-top: 0; padding-bottom: 0; margin-top: -8px; border-width: 0; }
+    .pcard.flash { animation: pcFlash 1.6s ease; }
+    @keyframes pcIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes pcFlash { 0%,100% { box-shadow: 0 1px 2px rgba(15,23,42,.04); } 20% { box-shadow: 0 0 0 4px rgba(99,102,241,.35); } }
+    .pc-head { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: space-between; align-items: center; }
+    .pc-head .name { font-size: 17px; }
+    .pc-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+    .pc-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; font-size: 15px; }
+    .pc-nophone { color: var(--muted); font-size: 13.5px; font-style: italic; }
+    .pc-meta { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .pc-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+    .pc-prod { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 800; }
+    .pc-type { border-radius: 999px; padding: 4px 11px; font-size: 12.5px; font-weight: 800; }
+    .pc-type.customer { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .pc-type.non_customer { background: #fdf4ff; color: #86198f; border: 1px solid #f0abfc; }
+    .pc-pills .badge { font-size: 12.5px; padding: 4px 10px; }
+    .pc-sum { margin-top: 10px; background: #f8fafc; border: 1px solid var(--line); border-left: 4px solid var(--teal-2); border-radius: 12px; padding: 10px 14px; }
+    .pc-line { font-size: 15.5px; line-height: 1.55; color: var(--ink); }
+    .pc-line + .pc-line { margin-top: 4px; }
+    .pc-line b { color: var(--teal); }
+    .pc-line.next b { color: var(--indigo); }
+    .pc-doneinfo { margin-top: 8px; color: var(--ok); font-weight: 800; font-size: 13.5px; }
+    .pc-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .pc-done, .pc-restore {
+      appearance: none; border: 0; cursor: pointer; border-radius: 12px; padding: 9px 18px;
+      font-weight: 800; font-size: 14.5px; color: #fff;
+      background: linear-gradient(180deg, #10b981, #047857);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .pc-done:hover, .pc-restore:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(4,120,87,.3); }
+    .pc-restore { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .done-chip { margin-left: auto; }
+    .tab-n { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: rgba(15,23,42,.1); font-size: 12px; font-weight: 800; text-align: center; }
+    .tab.active .tab-n { background: rgba(255,255,255,.25); }
+    .cm-block { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+    .cm-title { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .cm-thread { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; padding-right: 2px; }
+    .cm { max-width: 88%; border-radius: 14px; padding: 7px 12px; animation: pcIn .25s ease both; }
+    .cm.me { align-self: flex-end; background: #ccfbf1; border: 1px solid #99f6e4; }
+    .cm.bot { align-self: flex-start; background: #e0e7ff; border: 1px solid #c7d2fe; }
+    .cm-who { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+    .cm-text { font-size: 15px; line-height: 1.5; word-break: break-word; }
+    .cm-empty { color: var(--muted); font-size: 13.5px; }
+    .cm-status { align-self: flex-end; font-size: 12.5px; font-weight: 700; color: var(--amber); }
+    .cm-status.err { color: var(--rose); }
+    .cm-status .dots i { font-style: normal; animation: dotB 1.2s infinite; display: inline-block; }
+    .cm-status .dots i:nth-child(2) { animation-delay: .2s; } .cm-status .dots i:nth-child(3) { animation-delay: .4s; }
+    @keyframes dotB { 0%,80%,100% { opacity: .2; } 40% { opacity: 1; } }
+    .cm-form { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
+    .cm-input { flex: 1; min-height: 44px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 15px; line-height: 1.4; background: #fff; color: var(--ink); }
+    .cm-input:focus { outline: 0; border-color: #5eead4; box-shadow: 0 0 0 3px #ccfbf1; }
+    .cm-send { white-space: nowrap; padding: 10px 16px; }
+    @media (max-width: 640px) { .cm-form { flex-direction: column; align-items: stretch; } .cm { max-width: 96%; } }
+
+    /* ---- FB / IG / Meta social cards + detail modal ---- */
+    .row[data-cust-open] { cursor: pointer; }
+    .row[data-cust-open]:hover { border-color: #99f6e4; box-shadow: 0 6px 16px rgba(15,23,42,.06); }
+    .pcard[data-openable] { cursor: pointer; }
+    .pcard[data-openable]:hover { border-color: #99f6e4; transform: translateY(-2px); }
+    .pcard[data-openable] .pc-sum .pc-line:first-child { font-size: 17px; }
+    .pc-open { appearance: none; border: 1px solid #99f6e4; background: #f0fdfa; color: var(--teal); cursor: pointer; border-radius: 12px; padding: 9px 16px; font-weight: 800; font-size: 14.5px; transition: transform .15s ease, background .15s ease; }
+    .pc-open:hover { background: #ccfbf1; transform: translateY(-1px); }
+    .soc-strip { background: linear-gradient(120deg, #f0fdfa, #eef2ff); border: 1px solid #c7d2fe; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; font-size: 15px; line-height: 1.55; animation: pcIn .35s ease both; }
+    .soc-strip b { color: var(--teal); }
+    .soc-strip.warn { background: linear-gradient(120deg, #fffbeb, #fff7ed); border-color: #fed7aa; }
+    .soc-live { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #10b981; margin-right: 6px; animation: pulseDot 1.8s infinite; }
+    .sd-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,.55); display: flex; align-items: flex-start; justify-content: center; padding: 3vh 12px; overflow-y: auto; animation: sdFade .2s ease both; }
+    @keyframes sdFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sdPop { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+    .sd-modal { position: relative; width: min(760px, 100%); background: #fff; border-radius: 20px; padding: 24px 24px 22px; box-shadow: 0 30px 80px rgba(15,23,42,.35); animation: sdPop .28s ease both; }
+    .sd-x { position: absolute; top: 12px; right: 14px; appearance: none; border: 0; background: #f1f5f9; border-radius: 50%; width: 38px; height: 38px; font-size: 18px; cursor: pointer; font-weight: 800; }
+    .sd-x:hover { background: #e2e8f0; }
+    .sd-title { margin: 0 44px 8px 0; font-size: 26px; letter-spacing: -.02em; }
+    .sd-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .sd-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .sd-fact { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+    .sd-fact span { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+    .sd-fact b { font-size: 16px; word-break: break-word; }
+    .sd-big { font-size: 19px; line-height: 1.7; background: #f0fdfa; border: 1px solid #99f6e4; border-left: 5px solid var(--teal-2); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; white-space: pre-wrap; word-break: break-word; }
+    .sd-conv { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; max-height: 320px; overflow-y: auto; padding: 4px; }
+    .sd-msg { max-width: 86%; border-radius: 14px; padding: 8px 12px; font-size: 16px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .sd-msg small { display: block; font-size: 11.5px; font-weight: 800; color: var(--muted); }
+    .sd-msg.customer { align-self: flex-start; background: #f1f5f9; border: 1px solid var(--line); }
+    .sd-msg.page { align-self: flex-end; background: #dbeafe; border: 1px solid #bfdbfe; }
+    .sd-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 12px; }
+    .sd-links a { font-weight: 800; color: var(--indigo); }
+    .sd-foot { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    body.sd-open { overflow: hidden; }
+    .ad-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
+    .ad-num { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; text-align: center; }
+    .ad-num b { display: block; font-size: 20px; color: var(--teal); }
+    .ad-num span { font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+    .pcard.ad-active { border-color: #86efac; background: #f7fffa; }
+    .metric .msub { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--muted); line-height: 1.35; text-align: left; }
+    .metric .msub b { color: var(--ink); }
+    .metric.filled .msub, .metric.filled .msub b { color: rgba(255,255,255,.92); }
+    .merged-chip { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; font-size: 11.5px; font-weight: 800; }
+
+    .live-badge{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#0f766e}
+    .live-badge .ld{width:9px;height:9px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:ldp 1.8s infinite}
+    .live-badge.bad .ld{background:#dc2626;animation:none}
+    @keyframes ldp{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}70%{box-shadow:0 0 0 9px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+    .stale-tag{background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 9px;font-weight:800;margin-left:6px}
+    #liveBtn.spinning .rf{display:inline-block;animation:rfs .8s linear infinite}
+    @keyframes rfs{to{transform:rotate(360deg)}}
+    .fresh-ribbon{display:grid;gap:8px;margin:0 0 16px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#f0fdfa,#f8fafc);border:1px solid #99f6e4;font-size:15px;line-height:1.5;animation:fadeUp .4s ease}
+    .fresh-ribbon .fr{display:flex;gap:10px;align-items:flex-start}
+    .fresh-ribbon b{font-weight:800}
+    .fresh-ribbon .ok{color:#0f766e}.fresh-ribbon .warn{color:#b45309}.fresh-ribbon .no{color:#b91c1c}
+    .prio-pill.on{outline:2px solid #0f766e}
+    .pri-high{color:#b91c1c}.pri-medium{color:#b45309}.pri-low{color:#475569}
+    .live-ind{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:800;color:#0f766e;font-size:15px}
+  </style>
+</head>
+<body>
+  <div class="scrim" id="scrim"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">OP</div>
+      <div>
+        <h1>Office Promotion<span class="brand-rest"> Portal</span></h1>
+        <span class="sub" id="topSub">Live workspace</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="loading-chip" id="loadChip"><span class="spin"></span> Loading 17,800+ contacts…</span>
+      <button class="btn" id="liveBtn" type="button" title="Refresh all live data now"><span class="rf">⟳</span> Refresh</button>
+      <button class="btn" id="loadBtn" type="button"><span class="btn-full">Load / Sync WhatsApp_Profiles.xlsx</span><span class="btn-short">Load</span></button>
+      <input id="fileInput" type="file" accept=".xlsx,.xlsm,.xls" hidden />
+      <button class="btn secondary" id="clearFilters" type="button"><span class="btn-full">Clear Filters</span><span class="btn-short">Clear</span></button>
+      <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand"><b>Office Promotion</b><span>Portal</span></div>
+
+    <button class="nav-item" data-nav="dashboard" type="button">
+      <span class="nav-left">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
+        Dashboard
+      </span>
+    </button>
+
+    <button class="nav-item" data-nav="ideas" type="button">
+      <span class="nav-left">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12c.6.6 1 1.4 1 2.2V17h6v-.8c0-.8.4-1.6 1-2.2A7 7 0 0 0 12 2z"/><path d="M15.5 2.5l1.2-1.2M8.5 2.5L7.3 1.3M20 9h1.8M2.2 9H4"/></svg></span>
+        Ideas
+      </span>
+      <span class="pill ideas-count" id="ideasCount">0</span>
+    </button>
+
+    <button class="nav-item" data-nav="promo" type="button">
+      <span class="nav-left">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>
+        Promo Msg
+      </span>
+      <span class="pill green">New</span>
+    </button>
+
+    <button class="nav-parent open" id="waToggle" type="button">
+      <span class="nav-left">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        WhatsApp
+      </span>
+      <span class="chev">▼</span>
+    </button>
+    <div class="nav-group open" id="waGroup">
+      <div class="nav-group-inner">
+        <button class="nav-sub" data-nav="contacts" type="button">
+          <span class="nav-left">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            All Contacts
+          </span>
+        </button>
+        <button class="nav-sub" data-nav="wa1" type="button">
+          <span class="nav-left">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.31 1.77.57 2.61a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.47-1.14a2 2 0 0 1 2.11-.45c.84.26 1.71.45 2.61.57A2 2 0 0 1 22 16.92z"/></svg></span>
+            WA-1 Promotion
+          </span>
+          <span class="pill green"><span class="pulse-dot"></span> Active</span>
+        </button>
+        <button class="nav-sub" data-nav="wa2" type="button">
+          <span class="nav-left">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+            WA-2 Book House
+          </span>
+          <span class="pill slate">Read-only</span>
+        </button>
+        <button class="nav-sub" data-nav="wa3" type="button">
+          <span class="nav-left">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+            WA-3 Sunrise Monthly
+          </span>
+          <span class="pill slate">Read-only</span>
+        </button>
+        <button class="nav-sub" data-nav="wa4" type="button">
+          <span class="nav-left">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19a2 2 0 0 0 2 2h12"/><path d="M6 21V8l6-3 6 3v13"/><path d="M10 21v-6h4v6"/></svg></span>
+            WA-4 Kids Digest
+          </span>
+          <span class="pill slate">Read-only</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="nav-parent" id="socToggle" type="button">
+      <span class="nav-left">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+        FB / Insta / Meta
+      </span>
+      <span class="chev">▼</span>
+    </button>
+    <div class="nav-group" id="socGroup">
+      <div class="nav-group-inner">
+        <button class="nav-sub" data-nav="social" data-page="mag" type="button">
+          <span class="nav-left">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></span>
+            Sunrise Monthly
+          </span>
+        </button>
+        <button class="nav-sub" data-nav="social" data-page="kid" type="button">
+          <span class="nav-left">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.6H21l-5.4 3.9 2.1 6.5L12 16.6 6.3 20 8.4 13.5 3 9.6h6.8z"/></svg></span>
+            Kids Digest
+          </span>
+        </button>
+        <button class="nav-sub" data-nav="social" data-page="bookhouse" type="button">
+          <span class="nav-left">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+            Book House
+          </span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <h2 class="page" id="pageTitle">Dashboard</h2>
+    <p class="crumb" id="crumb"></p>
+    <div id="app"><div class="boot-loading">Loading dashboard…</div></div>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script src="promo_tab.js?v=1"></script>
+  <script src="wa_profiles_data.js"></script>
+  <script src="ideas_data.js"></script>
+  <script>
+
+    const PAGE_SIZE = 100;
+    const WA_MAP = {
+      wa1: { account: "WA-1 Promotion", tag: "WA: Promotion", mode: "Active Reply", phone: "+92 300 0000001", phoneSource: "confirmed" },
+      wa2: { account: "WA-2 Book House", tag: "WA: Book House", mode: "Read-Only", phone: "+92 300 0000002", phoneSource: "public-listing" },
+      wa3: { account: "WA-3 Sunrise Monthly", tag: "WA: Sunrise Monthly", mode: "Read-Only", phone: "+92 300 0000003", phoneSource: "public-listing" },
+      wa4: { account: "WA-4 Kids Digest", tag: "WA: Kids Digest", mode: "Read-Only", phone: "+92 300 0000004", phoneSource: "public-listing" }
+    };
+    const SOCIAL_PAGES = {
+      mag: { label: "Sunrise Monthly", fb: "Sunrise Monthly", ig: "IG: sunrisemonthly_demo", handle: "@sunrisemonthly_demo", url: "facebook.com/example-sunrise-monthly" },
+      kid: { label: "Kids Digest", fb: "Kids Digest", ig: "IG: kidsdigest-demo", handle: "@kidsdigest-demo", url: "facebook.com/example-kids-digest" },
+      bookhouse: { label: "Book House", fb: "Demo Book House", ig: "Demo Book House", handle: "Linked Instagram", url: "facebook.com/example-book-house" }
+    };
+    const PRODUCT_TAGS = ["MAG Web","MAG Hard Copy","KID Web","KID Hard Copy","Books","Pre-Customer","Interested","Social Media","Hard Copy Active","Hard Copy Expire","Print Eligible"];
+    const SOURCE_TAGS = ["DB: MAG","DB: KID","WA: Promotion","WA: Book House","WA: Sunrise Monthly","WA: Kids Digest","WhatsApp","Office Staff"];
+    const WEB_STATUS_CHIPS = [
+      { tag: "MAG Web Active", label: "Active" },
+      { tag: "MAG Web Near to Expire", label: "Near to Expire" },
+      { tag: "MAG Web Expired", label: "Expired" },
+      { tag: "MAG Web Pending Payment", label: "Pending Payment" },
+      { tag: "MAG Web Registered", label: "Registered / No Plan" }
+    ];
+    const WEB_STATUS_FROM_TAG = Object.fromEntries(WEB_STATUS_CHIPS.map((c) => [c.tag, c.label]));
+    const ALL_TAGS = PRODUCT_TAGS.concat(SOURCE_TAGS).concat(WEB_STATUS_CHIPS.map((c) => c.tag));
+    const WA_SUBS = [
+      ["activity","Activity"],
+      ["escalations","Need Reply"],
+      ["followup","Follow-up"],
+      ["orders","Orders"],
+      ["mistakes","AI Mistakes"]
+    ];
+    const SOC_SUBS = [
+      ["inbox","Inbox / Messages"],
+      ["comments","Important Comments"],
+      ["flagged","Flagged / Spam"]
+    ];
+
+    const state = {
+      view: "dashboard",
+      waSub: "escalations",
+      socialPage: "mag",
+      socialSurface: "facebook",
+      socialSub: "inbox",
+      jumpFilter: "",
+      query: "",
+      contactTab: "all",
+      activeTags: new Set(),
+      page: 1,
+      ideaProduct: "all",
+      ideaSource: "all",
+      needsSource: "all",
+      ordersSource: "wa1"
+    };
+
+    let PROFILES = window.WA_PROFILES_DATA || {};
+    let CUSTOMERS = [];
+    let customersUpdated = "";
+    let customersLoaded = false;
+    let customersLoadError = "";
+    let customersLoading = false;
+    let IDEAS = [];
+    let ideasUpdated = "";
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+    const toast = (msg) => {
+      const el = $("toast"); if (!el) return;
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    };
+    const notes = (html) => html ? `<details class="notes"><summary>Details / Notes</summary><div class="notes-body"><div class="notes-inner">${html}</div></div></details>` : "";
+    const fmtNum = (n) => typeof n === "number" && isFinite(n) ? n.toLocaleString("en-PK") : String(n == null ? "" : n);
+    const setLoadChip = (on) => { const el = $("loadChip"); if (el) el.classList.toggle("on", !!on); };
+    const showBootError = (err) => {
+      console.error(err);
+      const app = $("app");
+      if (app) app.innerHTML = `<div class="empty"><h3>Dashboard failed to load</h3><p>${esc(err && err.message ? err.message : err)}</p></div>`;
+    };
+    const badge = (label, cls, tag) => label ? `<span class="badge ${esc(cls||"")}="${tag?` data-tag="${esc(tag)}"`:""}>${esc(label)}</span>`.replace(`"="${tag?` data-tag="${esc(tag)}"`:""}`, (tag?` data-tag="${esc(tag)}"`:"") ) : "";
+    function badgeSafe(label, cls, tag) {
+      if (!label) return "";
+      const attr = tag ? ` data-tag="${esc(tag)}"` : "";
+      return `<span class="badge ${esc(cls||"")}"${attr}>${esc(label)}</span>`;
+    }
+    const stageBadge = (stage) => {
+      const map = {"Day 1":"day1","Day 3":"day3","Day 7":"day7","Day 15":"day15","Converted":"converted","Not Interested":"readonly"};
+      return badgeSafe(stage, map[stage] || "teal");
+    };
+    function hasTag(c, tag) {
+      return (c.tags || []).some((t) => String(t).toLowerCase() === String(tag).toLowerCase());
+    }
+    function countTag(tag) {
+      if (!tag) return CUSTOMERS.length;
+      return CUSTOMERS.filter((c) => hasTag(c, tag)).length;
+    }
+    function seedContactCount(tag) {
+      const counts = PROFILES.contactCounts || {};
+      if (typeof counts[tag] === "number") return counts[tag];
+      const rec = (arr("accounts") || []).find((a) => a.tag === tag || (a.account && WA_MAP && Object.values(WA_MAP).some((w) => w.tag === tag && w.account === a.account)));
+      if (rec && typeof rec.contacts === "number") return rec.contacts;
+      for (const w of Object.values(WA_MAP)) {
+        if (w.tag === tag && typeof w.seedContacts === "number") return w.seedContacts;
+      }
+      return null;
+    }
+    function contactCount(tag) {
+      if (customersLoaded) return countTag(tag);
+      const seed = seedContactCount(tag);
+      return seed == null ? null : seed;
+    }
+    function formatContactCount(n) {
+      return n == null ? "…" : fmtNum(n);
+    }
+    function phoneRow(w) {
+      const phone = (w.phone || "").trim();
+      if (!phone) return `<div class="kv"><span>Phone</span><b>Not recorded yet</b></div>`;
+      const hint = w.phoneSource && w.phoneSource !== "confirmed"
+        ? `<div class="kv-note">Public listing — confirm on this WhatsApp profile</div>`
+        : "";
+      return `<div class="kv"><span>Phone</span><b>${waLinks(phone) || esc(phone)}</b></div>${hint}`;
+    }
+    function applyAccountMeta() {
+      const rows = arr("accounts");
+      const byId = {}, byName = {};
+      rows.forEach((r) => {
+        if (r.id) byId[r.id] = r;
+        if (r.account) byName[r.account] = r;
+      });
+      Object.entries(WA_MAP).forEach(([id, w]) => {
+        const rec = byId[id] || byName[w.account] || {};
+        const sheetPhone = String(rec.phone || "").trim();
+        if (sheetPhone && !/^to be confirmed|not recorded/i.test(sheetPhone)) w.phone = sheetPhone;
+        if (rec.phoneSource) w.phoneSource = rec.phoneSource;
+        else if (w.phone && w.phoneSource) { /* keep */ }
+        if (typeof rec.contacts === "number") w.seedContacts = rec.contacts;
+        const seeded = seedContactCount(w.tag);
+        if (typeof seeded === "number") w.seedContacts = seeded;
+      });
+    }
+    const IDEA_PRODUCTS = ["MAG Web","MAG Hard Copy","KID Web","KID Hard Copy","BOOK Books"];
+    const IDEA_SOURCES = ["Campaign Research","Customer Dealings","Social Media Posts"];
+    function normalizeIdeas(data) {
+      const src = data && typeof data === "object" ? data : {};
+      ideasUpdated = src.updatedAt || "";
+      const list = Array.isArray(src.ideas) ? src.ideas : [];
+      IDEAS = list.map((idea, i) => ({
+        id: idea.id || ("IDEA-" + String(i+1).padStart(3,"0")),
+        title: idea.title || "Untitled idea",
+        products: Array.isArray(idea.products) ? idea.products.map((t) => String(t).trim()).filter(Boolean) : [],
+        formatLabel: idea.formatLabel || "",
+        timing: idea.timing || "",
+        hook: idea.hook || "",
+        summary: idea.summary || "",
+        source: idea.source || "",
+        details: idea.details || ""
+      }));
+      const badge = $("ideasCount");
+      if (badge) {
+        badge.textContent = String(IDEAS.length);
+        badge.classList.toggle("zero", !IDEAS.length);
+      }
+    }
+    function ideaDetails(html) {
+      return html ? `<details class="notes"><summary>Details / Execution Plan</summary><div class="notes-body"><div class="notes-inner">${html}</div></div></details>` : "";
+    }
+    function sourceClass(source) {
+      if (/customer/i.test(source||"")) return "warm";
+      if (/social/i.test(source||"")) return "fb";
+      return "teal";
+    }
+    function filteredIdeas() {
+      const q = (state.query||"").trim().toLowerCase();
+      return IDEAS.filter((idea) => {
+        if (state.ideaProduct && state.ideaProduct !== "all" && !(idea.products||[]).includes(state.ideaProduct)) return false;
+        if (state.ideaSource && state.ideaSource !== "all" && idea.source !== state.ideaSource) return false;
+        if (!q) return true;
+        return [idea.id, idea.title, idea.formatLabel, idea.timing, idea.hook, idea.summary, idea.source, idea.details, (idea.products||[]).join(" ")].join(" ").toLowerCase().includes(q);
+      });
+    }
+    function renderIdeas() {
+      const rows = filteredIdeas();
+      const prodPills = [["all","All"]].concat(IDEA_PRODUCTS.map((p) => [p,p])).map(([id,label]) =>
+        `<button type="button" class="filter-pill ${state.ideaProduct===id?"on":""}" data-idea-product="${esc(id)}">${esc(label)}</button>`
+      ).join("");
+      const srcPills = [["all","All"]].concat(IDEA_SOURCES.map((s) => [s,s])).map(([id,label]) =>
+        `<button type="button" class="filter-pill ${state.ideaSource===id?"on":""}" data-idea-source="${esc(id)}">${esc(label)}</button>`
+      ).join("");
+      const cards = rows.length ? rows.map((idea) => {
+        const badges = (idea.formatLabel
+          ? badgeSafe(idea.formatLabel, "teal")
+          : (idea.products||[]).map((p) => badgeSafe(p, "", p)).join(""));
+        const timingHook = [idea.timing, idea.hook].filter(Boolean).join(" — ");
+        return `<article class="idea-card" data-idea-id="${esc(idea.id)}">
+          <h3>${esc(idea.title)}</h3>
+          <div>${badges}${badgeSafe(idea.source, sourceClass(idea.source))}</div>
+          ${timingHook ? `<div class="idea-hook"><span>Timing / Hook</span>${esc(timingHook)}</div>` : ""}
+          ${idea.summary ? `<p class="idea-summary">${esc(idea.summary)}</p>` : ""}
+          ${ideaDetails(esc(idea.details).replace(/\n/g, "<br>"))}
+        </article>`;
+      }).join("") : empty("No ideas in this filter", "Try another product or source, or clear filters.");
+      $("app").innerHTML = `
+        <div class="filter-group"><div class="pill-label">Product / Format</div><div class="pills">${prodPills}</div></div>
+        <div class="filter-group"><div class="pill-label">Source</div><div class="pills">${srcPills}</div></div>
+        <div class="toolbar">
+          ${searchBox("Search ideas…")}
+          <p class="meta" style="margin:0">${rows.length} of ${IDEAS.length} idea${IDEAS.length===1?"":"s"}${ideasUpdated ? " · " + esc(ideasUpdated) : ""}</p>
+        </div>
+        <div class="idea-list">${cards}</div>
+      `;
+    }
+    function normalizeCustomers(data) {
+      const src = data && typeof data === "object" ? data : {};
+      const list = Array.isArray(src.customers) ? src.customers : [];
+      customersUpdated = src.updatedAt || "";
+      const mapped = list.map((c) => {
+        const rec = {
+          id: c.id || "", dateAdded: c.dateAdded || "", name: c.name || "",
+          phone: c.phone || "", city: c.city || "",
+          tags: Array.isArray(c.tags) ? c.tags.map((t) => String(t).trim()).filter(Boolean)
+            : String(c.tags || "").split(/[,;]/).map((t) => t.trim()).filter(Boolean),
+          source: c.source || "", status: c.status || "", comment: c.comment || "",
+          magWebStatus: c.magWebStatus || "", magWebPlan: c.magWebPlan || "",
+          magWebStart: c.magWebStart || "", magWebExpiry: c.magWebExpiry || "",
+          magWebSpend: c.magWebSpend || ""
+        };
+        if (!rec.magWebStatus) {
+          for (const [tag, label] of Object.entries(WEB_STATUS_FROM_TAG)) {
+            if (rec.tags.some((t) => t.toLowerCase() === tag.toLowerCase())) {
+              rec.magWebStatus = label;
+              break;
+            }
+          }
+        }
+        return rec;
+      });
+      CUSTOMERS = mergeCustomers(mapped, list.length);
+    }
+    function arr(key) { return Array.isArray(PROFILES[key]) ? PROFILES[key] : []; }
+    function byAccount(row, account) { return !account || row.account === account; }
+    function qmatch(row, keys) {
+      const q = state.query.trim().toLowerCase();
+      if (!q) return true;
+      return keys.map((k) => String(row[k] ?? "")).join(" ").toLowerCase().includes(q);
+    }
+    function socialMatch(row, pageKey, platform) {
+      const page = SOCIAL_PAGES[pageKey];
+      if (!page) return true;
+      const plat = row.platform || "";
+      const pg = row.page || row.approvedPage || "";
+      if (platform === "Instagram") {
+        return (plat === "Instagram" || (String(pg).startsWith("IG:") && !plat)) && pg === page.ig;
+      }
+      if (platform === "Facebook") {
+        return (plat === "Facebook" || !plat) && (pg === page.fb || pg === page.label);
+      }
+      return pg === page.fb || pg === page.ig || pg === page.label || String(pg).includes(page.fb);
+    }
+    
+    function firstSocialWith(kind) {
+      for (const id of Object.keys(SOCIAL_PAGES)) {
+        if (kind === "unanswered" && unansweredChats().some((r) => socialMatch(r, id))) return id;
+        if (kind === "flagged" && pendingFlagged().some((r) => socialMatch(r, id))) return id;
+      }
+      return "mag";
+    }
+    function pendingFlagged() {
+      return arr("fbIgFlagged").filter((r) => (r.moderationStatus || "Pending Review") === "Pending Review" && !isDone(cardIdFor("soc_flagged", r)));
+    }
+    function unansweredChats() {
+      const cutoff = daysAgoPK(30);
+      return arr("fbIgChats").filter((r) => /no — pending|not visible|pending/i.test(r.replySent || "") && r.leadStatus !== "Resolved" && !isDone(cardIdFor("soc_inbox", r)) && (!r.date || String(r.date) >= cutoff));
+    }
+
+    function setNavOpen(open) {
+      document.body.classList.toggle("nav-open", open);
+    }
+    function highlightNav() {
+      document.querySelectorAll("[data-nav]").forEach((el) => {
+        const nav = el.getAttribute("data-nav");
+        const page = el.getAttribute("data-page") || "";
+        const on = nav === state.view && (nav !== "social" || page === state.socialPage);
+        el.classList.toggle("active", on);
+      });
+    }
+    function titles() {
+      const map = {
+        dashboard: ["Dashboard", "Overview"],
+        promo: ["Promo Msg", "WhatsApp · Facebook · Instagram campaigns"],
+        ideas: ["Ideas", "Campaign, customer, and social ideas"],
+        contacts: ["All Contacts", "Master customer database"],
+        needs: ["Need Reply", "All accounts · customers & important non-customer messages"],
+        followups: ["Follow-up Pipeline", "All accounts"],
+        orders: ["Orders & Payment Slips", "All accounts"],
+        wa1: [WA_MAP.wa1.account, "Active Reply"],
+        wa2: [WA_MAP.wa2.account, "Read-only"],
+        wa3: [WA_MAP.wa3.account, "Read-only"],
+        wa4: [WA_MAP.wa4.account, "Read-only"],
+        social: [(SOCIAL_PAGES[state.socialPage] || {}).label || "Social", state.socialSurface]
+      };
+      const [t, c] = map[state.view] || ["Dashboard", ""];
+      $("pageTitle").textContent = t;
+      $("crumb").textContent = c;
+    }
+
+    function metric(id, label, num, cls, needsCustomers, sub, tip) {
+      const waiting = needsCustomers && !customersLoaded && !(STATS && STATS.customers);
+      return `<button class="metric ${cls||""}" data-jump="${id}" type="button"${tip ? ` title="${esc(tip)}"` : ""}><div class="label">${esc(label)}</div><div class="num">${waiting ? "…" : esc(fmtNum(num))}</div>${sub && !waiting ? `<div class="msub">${sub}</div>` : ""}</button>`;
+    }
+
+
+    // ---- Customer de-duplication (same phone number AND compatible name only) ----
+    let STATS = null;
+    const WA_VERIFIED = new Set();
+    async function loadStats() {
+      const url = cardApiUrl("api/stats");
+      if (!url) return false;
+      try {
+        const res = await fetch(url, { credentials: "same-origin", cache: "no-store" });
+        if (!res.ok) return false;
+        const d = await res.json();
+        if (!d || !d.ok) return false;
+        STATS = d; WA_VERIFIED.clear(); (d.verifiedKeys || []).forEach((k) => WA_VERIFIED.add(k));
+        return true;
+      } catch (e) { return false; }
+    }
+    const isWaVerified = (c) => phoneKeys(c.phone).some((k) => WA_VERIFIED.has(k.slice(-10)));
+    function showBuildBanner() {
+      if (document.getElementById("buildBanner")) return;
+      const b = document.createElement("div"); b.id = "buildBanner";
+      b.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:90;background:#0f172a;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;box-shadow:0 12px 30px rgba(15,23,42,.35)";
+      b.innerHTML = 'Portal update aayi hai — <button type="button" style="margin-left:8px;padding:6px 12px;border-radius:10px;border:0;font-weight:800;cursor:pointer" onclick="location.reload()">Reload</button>';
+      document.body.appendChild(b);
+    }
+    let CUSTOMER_STATS = { rows: 0, unique: 0, merged: 0, noPhone: 0, withPhone: 0, distinctNumbers: 0 };
+    const PLACEHOLDER_NAME = /^(|-|—|–|unsaved contact|unnamed|unknown|mag users.*)$/i;
+    function phoneKeys(raw) {
+      const out = [];
+      String(raw || "").split(/[;,\/|]|\s&\s|\band\b/i).forEach((part) => {
+        let d = part.replace(/\(.*?\)/g, "").replace(/\D/g, "");
+        if (!d) return;
+        if (d.startsWith("0092")) d = d.slice(2);
+        if (d.startsWith("92") && d.length === 12) d = d.slice(2);
+        else if (d.startsWith("0") && d.length === 11) d = d.slice(1);
+        if (d.length >= 7) out.push(d);
+      });
+      return out;
+    }
+    function nameKey(n) { return String(n || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\b(mr|mrs|ms|dr|sir|madam)\b/g, " ").replace(/\s+/g, " ").trim(); }
+    function nameCompat(a, b) {
+      if (PLACEHOLDER_NAME.test(String(a || "").trim()) || PLACEHOLDER_NAME.test(String(b || "").trim())) return true;
+      const ka = nameKey(a), kb = nameKey(b);
+      if (!ka || !kb || ka === kb) return true;
+      const ta = ka.split(" "), tb = kb.split(" ");
+      const [sh, lo] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
+      return sh.length >= 2 && sh.every((t) => lo.includes(t));
+    }
+    function mergeCustomers(list, total) {
+      const byKey = new Map(); const out = []; let noPhone = 0;
+      for (const c of list) {
+        const keys = phoneKeys(c.phone);
+        if (!keys.length) { noPhone++; out.push(c); continue; }
+        let grp = byKey.get(keys[0]); if (!grp) { grp = []; byKey.set(keys[0], grp); }
+        const t = grp.find((x) => nameCompat(x.name, c.name));
+        if (!t) { c.mergedIds = []; grp.push(c); out.push(c); continue; }
+        t.mergedIds.push(c.id);
+        c.tags.forEach((tg) => { if (!t.tags.some((x) => x.toLowerCase() === tg.toLowerCase())) t.tags.push(tg); });
+        if (PLACEHOLDER_NAME.test(String(t.name || "").trim()) && c.name) t.name = c.name;
+        else if (c.name && nameKey(c.name).length > nameKey(t.name).length && nameCompat(t.name, c.name) && !PLACEHOLDER_NAME.test(c.name.trim())) t.name = c.name;
+        if (!t.city && c.city) t.city = c.city;
+        if (!t.status && c.status) t.status = c.status;
+        if (c.source && !String(t.source).split("; ").includes(c.source)) t.source = t.source ? t.source + "; " + c.source : c.source;
+        if (c.comment && !String(t.comment).includes(String(c.comment).slice(0, 60))) t.comment = t.comment ? t.comment + "\n— " + c.comment : c.comment;
+        ["magWebStatus", "magWebPlan", "magWebStart", "magWebExpiry", "magWebSpend"].forEach((k) => { if (!t[k] && c[k]) t[k] = c[k]; });
+        if (c.dateAdded && (!t.dateAdded || c.dateAdded < t.dateAdded)) t.dateAdded = c.dateAdded;
+      }
+      CUSTOMER_STATS = { rows: total, unique: out.length, merged: total - out.length, noPhone, withPhone: out.length - noPhone, distinctNumbers: byKey.size };
+      return out;
+    }
+
+    // ---- Action Center rules: only open / real / active-channel items ----
+    const ACTIVE_WA = "WA-1 Promotion";
+    const ACTIVE_SOCIAL_PAGES = new Set(["Sunrise Monthly", "IG: sunrisemonthly_demo"]);
+    const isActiveAccount = (a) => a === ACTIVE_WA || ACTIVE_SOCIAL_PAGES.has(a);
+    const todayPK = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
+    function daysAgoPK(n) { const d = new Date(todayPK() + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); }
+    function isTrulyOverdue(r) {
+      if (!/overdue/i.test(r.status || "") || /stopped|not interested|on hold/i.test((r.stage || "") + (r.status || ""))) return false;
+      return !r.nextFollowUpDate || String(r.nextFollowUpDate) < todayPK();
+    }
+
+    function renderDashboard() {
+      const SC = STATS && STATS.customers ? STATS.customers : null;
+      const total = customersLoaded || !SC ? CUSTOMERS.length : SC.unique;
+      const CSX = customersLoaded || !SC ? CUSTOMER_STATS : { rows: SC.records, merged: SC.merged, distinctNumbers: SC.distinctNumbers, noPhone: SC.noPhone, unique: SC.unique };
+      const waV = STATS && STATS.waVerified ? STATS.waVerified : null;
+      const waTag = waV ? waV.total : countTag("WhatsApp");
+      const openNeeds = needRows().filter((r) => (r.status || "Open") === "Open" && !isDone(cardIdFor("needs", r)));
+      const needsA = openNeeds.filter((r) => isActiveAccount(r.account));
+      const needs = needsA.length, needsPaused = openNeeds.length - needs;
+      const high = needsA.filter((r) => prioKey(r) === "high").length;
+      const odAll = arr("followUp").filter((r) => isTrulyOverdue(r) && !isDone(cardIdFor("followup", r)));
+      const overdue = odAll.filter((r) => r.account === ACTIVE_WA).length, overduePaused = odAll.length - overdue;
+      const pendAll = arr("orders").filter((r) => r.dispatchStatus === "Pending Verification");
+      const pending = pendAll.filter((r) => r.account === ACTIVE_WA).length, pendingPaused = pendAll.length - pending;
+      const unAll = unansweredChats();
+      const unA = unAll.filter((r) => isActiveAccount(r.page));
+      const unanswered = unA.length, unPaused = unAll.length - unanswered;
+      const unFb = unA.filter((r) => r.platform !== "Instagram").length, unIg = unanswered - unFb;
+      const flAll = pendingFlagged();
+      const flagged = flAll.filter((r) => isActiveAccount(r.page)).length, flPaused = flAll.length - flagged;
+      const paused = (n, what) => n ? `+${n} ${what} (paused)` : "";
+      const waCards = Object.entries(WA_MAP).map(([id, w]) => {
+        const n = contactCount(w.tag);
+        const nNeeds = needRows().filter((r) => r.account === w.account && (r.status||"Open")==="Open" && !isDone(cardIdFor("needs", r))).length;
+        const nOrd = arr("orders").filter((r) => r.account === w.account && r.dispatchStatus === "Pending Verification").length;
+        return `<article class="card" data-jump="${id}" style="cursor:pointer">
+          <h3>${esc(w.account.replace("WA-4 Kids Digest","WA-4 Kids Digest"))} ${w.mode==="Active Reply"?`<span class="pill green">Active</span>`:`<span class="pill slate">Read-only</span>`}</h3>
+          <div class="kv"><span>Contacts</span><b>${formatContactCount(n)}</b></div>
+          <div class="kv"><span>Need Reply (open)</span><b>${fmtNum(nNeeds)}</b></div>
+          <div class="kv"><span>Orders pending</span><b>${fmtNum(nOrd)}</b></div>
+          ${phoneRow(w)}
+        </article>`;
+      }).join("");
+      const socCards = Object.entries(SOCIAL_PAGES).map(([id, p]) => {
+        const chats = arr("fbIgChats").filter((r) => socialMatch(r, id)).length;
+        const wait = unansweredChats().filter((r) => socialMatch(r, id)).length;
+        return `<article class="card" data-jump="social" data-page="${id}" style="cursor:pointer">
+          <h3>${esc(p.label)}</h3>
+          <div class="kv"><span>Inbox threads</span><b>${chats}</b></div>
+          <div class="kv"><span>Still to answer</span><b>${wait}</b></div>
+        </article>`;
+      }).join("");
+      $("app").innerHTML = `
+        <div class="section-head"><h3>Action Center</h3></div>
+        <div class="metrics">
+          ${metric("contacts","Total Unique Customers", total, "teal filled", true, `${fmtNum(CSX.rows)} records · <b>${fmtNum(CSX.merged)}</b> true duplicates merged<br>${fmtNum(CSX.distinctNumbers)} distinct numbers · ${fmtNum(CSX.noPhone)} no phone`, "Unique people: " + fmtNum(CSX.rows) + " records minus " + fmtNum(CSX.merged) + " true duplicates (same phone number AND same name). Records that only share a number with a different name are different people, so they stay separate. " + fmtNum(CSX.distinctNumbers) + " distinct phone numbers; " + fmtNum(CSX.noPhone) + " records have no phone.")}
+          ${metric("waTagged","WhatsApp-Verified Numbers", waTag, "emerald", !waV, waV ? `Unique numbers confirmed on WhatsApp: <b>${fmtNum(waV.availabilityCheckYes)}</b> passed the WA check + <b>${fmtNum(waV.wa1NotInCheck)}</b> more from WA-1 chats. A WhatsApp tag alone does not count.` : "Loading verified numbers…", waV ? waV.definition : "")}
+          ${metric("needs","Need Reply (Open)", needs, high ? "rose danger" : "rose", false, `Open &amp; not done · WA-1 + MAG pages${high ? " · <b>" + high + " high</b>" : ""}${needsPaused ? "<br>" + paused(needsPaused, "older items, WA-2/3/4") : ""}`)}
+          ${metric("orders","Orders Pending Verification", pending, pending ? "amber warn" : "amber", false, `WA-1 only (others paused)${pendingPaused ? "<br>" + paused(pendingPaused, "orders, WA-3") : ""}`)}
+          ${metric("followups","Overdue Follow-Ups", overdue, overdue ? "amber warn" : "amber", false, `WA-1 · past due date, not stopped${overduePaused ? "<br>" + paused(overduePaused, "overdue, WA-2/3") : ""}`)}
+          ${metric("unanswered","FB/IG Chats Unanswered", unanswered, unanswered ? "indigo" : "indigo", false, `MAG page · customer wrote last, last 30 days (FB ${unFb} + IG ${unIg})${unPaused ? "<br>" + paused(unPaused, "on KID/Book House") : ""}`)}
+          ${metric("flagged","Flagged / Spam Pending", flagged, flagged ? "rose danger" : "blue", false, `MAG page · not yet reviewed${flPaused ? "<br>" + paused(flPaused, "on other pages") : ""}`)}
+        </div>
+        <div class="section-head"><h3>WhatsApp accounts</h3></div>
+        <div class="grid">${waCards}</div>
+        <div class="section-head"><h3>Social pages</h3></div>
+        <div class="grid">${socCards}</div>
+        <div class="section-head"><h3>Database</h3></div>
+        <div class="metrics">
+          ${metric("tag:MAG Hard Copy","MAG Hard Copy", countTag("MAG Hard Copy"), "teal", true)}
+          ${metric("tag:KID Hard Copy","KID Hard Copy", countTag("KID Hard Copy"), "emerald", true)}
+          ${metric("web","MAG / KID Web", countTag("MAG Web") + countTag("KID Web"), "indigo", true)}
+          ${metric("tag:Books","BOOK Books", countTag("Books"), "amber", true)}
+        </div>
+        ${notes(`Master list updated ${esc(customersUpdated || "—")}. CRM data ${esc(PROFILES.generatedAt || "—")}. WA-1 is the only reply account (+92 300 0000001). Official prices and Demo Bank details: Memories.md.`)}
+      `;
+    }
+
+    const CONTACT_TABS = [
+      { id: "all", label: "All", tag: null },
+      { id: "mag-hard", label: "MAG Hard", tag: "MAG Hard Copy" },
+      { id: "kid-hard", label: "KID Hard", tag: "KID Hard Copy" },
+      { id: "mag-web", label: "MAG Web", tag: "MAG Web" },
+      { id: "kid-web", label: "KID Web", tag: "KID Web" },
+      { id: "books", label: "BOOK Books", tag: "Books" }
+    ];
+    function filteredCustomers() {
+      const tab = CONTACT_TABS.find((t) => t.id === state.contactTab);
+      const q = state.query.trim().toLowerCase();
+      return CUSTOMERS.filter((c) => {
+        if (tab && tab.tag && !hasTag(c, tab.tag)) return false;
+        if (state.waVerifiedOnly && !isWaVerified(c)) return false;
+        if (state.activeTags.size) {
+          for (const tag of state.activeTags) if (!hasTag(c, tag)) return false;
+        }
+        if (!q) return true;
+        return [c.id,(c.mergedIds||[]).join(" "),c.dateAdded,c.name,c.phone,c.city,(c.tags||[]).join(" "),c.source,c.status,c.comment,c.magWebStatus,c.magWebPlan,c.magWebStart,c.magWebExpiry].join(" ").toLowerCase().includes(q);
+      });
+    }
+    function renderContacts() {
+      if (!customersLoaded) {
+        if (customersLoadError) {
+          $("app").innerHTML = `<div class="empty">
+            <h3>Customer database did not load</h3>
+            <p>${esc(customersLoadError)}</p>
+            <button class="btn" type="button" data-retry-customers>Retry loading contacts</button>
+          </div>`;
+          return;
+        }
+        $("app").innerHTML = `
+          <div class="toolbar">
+            <div class="tabs">${CONTACT_TABS.map((t) => `<button class="tab ${state.contactTab===t.id?"active":""}" data-ctab="${t.id}" type="button">${t.label}</button>`).join("")}</div>
+            <label class="search"><input id="search" type="search" placeholder="Search name, phone, city…" value="${esc(state.query)}" autocomplete="off" disabled /></label>
+          </div>
+          <p class="meta">Loading 17,800+ contacts…</p>
+          <div class="empty">
+            <h3><span class="spin" aria-hidden="true"></span>Loading 17,800+ contacts…</h3>
+            <p>The customer database is a large file and may take a few seconds on a slower connection.</p>
+          </div>`;
+        return;
+      }
+      const rows = filteredCustomers();
+      const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      if (state.page > pages) state.page = pages;
+      if (state.page < 1) state.page = 1;
+      const start = rows.length ? (state.page - 1) * PAGE_SIZE : 0;
+      const pageRows = rows.slice(start, start + PAGE_SIZE);
+      const from = rows.length ? start + 1 : 0;
+      const to = start + pageRows.length;
+      const pill = (tag) => `<button type="button" class="filter-pill ${state.activeTags.has(tag)?"on":""}" data-ctag="${esc(tag)}">${esc(tag)}</button>`;
+      const pager = rows.length ? `<div class="pager">
+        <button type="button" data-pager="prev" ${state.page<=1?"disabled":""}>Previous</button>
+        <span class="page-info">Page ${state.page} of ${pages} · ${from}–${to} of ${rows.length}</span>
+        <button type="button" data-pager="next" ${state.page>=pages?"disabled":""}>Next</button>
+      </div>` : "";
+      $("app").innerHTML = `
+        <div class="toolbar">
+          <div class="tabs">${CONTACT_TABS.map((t) => `<button class="tab ${state.contactTab===t.id?"active":""}" data-ctab="${t.id}" type="button">${t.label}</button>`).join("")}</div>
+          <label class="search"><input id="search" type="search" placeholder="Search name, phone, city…" value="${esc(state.query)}" autocomplete="off" /></label>
+        </div>
+        <div class="filter-group"><div class="pill-label">Found in</div><div class="pills">${SOURCE_TAGS.map(pill).join("")}</div></div>
+        <div class="filter-group"><div class="pill-label">Product / Status</div><div class="pills">${PRODUCT_TAGS.map(pill).join("")}</div></div>
+        ${state.contactTab === "mag-web" ? `<div class="filter-group"><div class="pill-label">MAG Web membership</div><div class="pills">${WEB_STATUS_CHIPS.map((c) => `<button type="button" class="filter-pill ${state.activeTags.has(c.tag)?"on":""}" data-ctag="${esc(c.tag)}">${esc(c.label)}</button>`).join("")}</div></div>` : ""}
+        ${state.waVerifiedOnly ? `<div class="soc-strip"><b>WhatsApp-verified only:</b> customers whose number is confirmed on WhatsApp (passed the WA check, or chats with WA-1). ${STATS && STATS.waVerified ? fmtNum(STATS.waVerified.total) + " unique numbers." : ""} <button type="button" class="filter-pill" data-wav-clear="1">✕ Show all contacts</button></div>` : ""}
+        <p class="meta">${CUSTOMERS.length.toLocaleString()} unique customers (${(CUSTOMER_STATS.rows||0).toLocaleString()} records in file, ${(CUSTOMER_STATS.merged||0).toLocaleString()} duplicate records merged) · ${rows.length.toLocaleString()} match · ${customersUpdated || ""}</p>
+        ${pager}
+        <div class="list" id="list">${pageRows.length ? pageRows.map((c) => `
+          <article class="row" data-cust-open="${esc(c.id || "")}">
+            <div>
+              <p class="name">${esc(c.name || "Unnamed")}${c.status ? `<span class="status">${esc(c.status)}</span>` : ""}${c.magWebStatus && c.magWebStatus !== c.status ? `<span class="status ${c.magWebStatus==="Near to Expire"?"web-near":c.magWebStatus==="Active"?"web-active":c.magWebStatus==="Expired"?"web-expired":c.magWebStatus==="Pending Payment"?"web-pending":"web-registered"}">${esc(c.magWebStatus)}</span>` : (!c.status && c.magWebStatus ? `<span class="status ${c.magWebStatus==="Near to Expire"?"web-near":""}">${esc(c.magWebStatus)}</span>` : "")}</p>
+              <div class="id">${esc([c.id, c.dateAdded].filter(Boolean).join(" · ") || "—")}${(c.mergedIds && c.mergedIds.length) ? `<span class="merged-chip" title="${esc(c.mergedIds.join(", "))}">+${c.mergedIds.length} merged</span>` : ""}</div>
+              <div class="dim">${c.phone ? waLinks(c.phone) : `<span class="pc-nophone">No phone saved</span>`}${c.city ? " · " + esc(c.city) : ""}</div>
+              ${c.magWebPlan || c.magWebExpiry ? `<div class="web-dates">${esc([c.magWebPlan, c.magWebStart && c.magWebExpiry ? `${c.magWebStart} to ${c.magWebExpiry}` : (c.magWebExpiry ? `expires ${c.magWebExpiry}` : "")].filter(Boolean).join(" · "))}</div>` : ""}
+            </div>
+            <div>${(c.tags||[]).length ? c.tags.map((t) => badgeSafe(t, ALL_TAGS.includes(t)?"":"unknown", t)).join("") : badgeSafe("No tags","unknown")}</div>
+            <div class="comment-box">
+              <div class="lbl">Comment</div>
+              <div class="txt ${c.comment?"":"empty"}">${c.comment ? esc(c.comment) : "—"}</div>
+            </div>
+          </article>`).join("") : `<div class="empty"><h3>No match</h3><p>Try another filter or clear search.</p></div>`}</div>
+        ${pager}
+      `;
+    }
+
+    function searchBox(placeholder) {
+      return `<label class="search"><input id="search" type="search" placeholder="${esc(placeholder || "Search…")}" value="${esc(state.query)}" autocomplete="off" /></label>`;
+    }
+    function empty(title, body) { return `<div class="empty"><h3>${esc(title)}</h3><p>${esc(body||"")}</p></div>`; }
+
+    const LS_INSTRUCTIONS = "op_manager_instructions_v1";
+    let INSTRUCTIONS = {};
+    let instructionsLoaded = false;
+    let instructionsMode = "none";
+
+    function channelInfo(r) {
+      const account = String((r && r.account) || "");
+      const source = String((r && r.source) || "");
+      const channel = String((r && r.channel) || "");
+      const platform = String((r && r.platform) || "");
+      const typ = String((r && (r.type || r.kind)) || "");
+      const page = String((r && r.page) || "");
+      const hay = [account, source, channel, platform, typ, page].join(" ").toLowerCase();
+      if (/^WA-1\b/i.test(account) || account === "WA-1 Promotion") {
+        return { id: "wa1", label: "WA-1 Promotion", cls: "src-wa1", group: "wa1" };
+      }
+      if (/^WA-2\b/i.test(account) || /bookhouse/i.test(account)) {
+        return { id: "wa2", label: "WA-2 Book House", cls: "src-wa2", group: "wa2" };
+      }
+      if (/^WA-4\b/i.test(account) || /kids/i.test(account) || /\bKID\b/.test(account)) {
+        return { id: "wa4", label: "WA-4 KID", cls: "src-wa4", group: "wa4" };
+      }
+      if (/^WA-3\b/i.test(account) || (/sunrise monthly/i.test(account) && !/kids/i.test(account))) {
+        return { id: "wa3", label: "WA-3 Sunrise Monthly", cls: "src-wa3", group: "wa3" };
+      }
+      if (/website|web\s*form|\bweb\s*site\b|wordpress|ump members|mag web/i.test(hay) && !/^wa-\d/i.test(account)) {
+        return { id: "website", label: "Website", cls: "src-web", group: "website" };
+      }
+      const isIG = /instagram|\big\b/.test(hay);
+      const isFB = /facebook|\bfb\b/.test(hay);
+      if (isIG) {
+        return /comment/i.test(hay)
+          ? { id: "ig-comment", label: "IG Comment", cls: "src-ig", group: "social" }
+          : { id: "ig-dm", label: "IG DM", cls: "src-ig", group: "social" };
+      }
+      if (isFB) {
+        return /comment/i.test(hay)
+          ? { id: "fb-comment", label: "FB Comment", cls: "src-fb", group: "social" }
+          : { id: "fb-chat", label: "FB Chat", cls: "src-fb", group: "social" };
+      }
+      if (account) return { id: "other", label: account, cls: "src-other", group: "other" };
+      if (source) return { id: "other", label: source, cls: "src-other", group: "other" };
+      return { id: "other", label: "Unlabeled", cls: "src-other", group: "other" };
+    }
+    function matchesChannelFilter(row, sourceId) {
+      if (!sourceId || sourceId === "all") return true;
+      const ch = channelInfo(row);
+      if (sourceId === "social") return ch.group === "social" || /^(fb|ig)-/.test(ch.id);
+      return ch.id === sourceId || ch.group === sourceId;
+    }
+    function waDigits(phone) { return String(phone || "").replace(/\D+/g, ""); }
+    function waHref(phone) {
+      const d = waDigits(phone);
+      return d ? ("https://wa.me/" + d) : "";
+    }
+    function waLinks(phone) {
+      const href = waHref(phone);
+      if (!href) return "";
+      return `<a class="phone-link" href="${esc(href)}" target="_blank" rel="noopener">${esc(phone)}</a><a class="wa-open" href="${esc(href)}" target="_blank" rel="noopener">Open WhatsApp</a>`;
+    }
+    function cardPhone(r) {
+      if (!r) return "";
+      const raw = r.phone || r.sender_phone || r.phoneNumber || r.mobile || r.whatsapp || r.wa || r.contact_phone || r.contactPhone || "";
+      return String(raw || "").trim();
+    }
+    function needsItemKey(r) {
+      return "ns:" + [r.account || "", r.customerId || "", r.phone || "", r.customerName || "", r.date || "", r.category || ""].join("|");
+    }
+    function orderItemKey(r) {
+      return r.orderId ? ("order:" + r.orderId) : ("order:" + [r.account || "", r.customerName || "", r.phone || "", r.orderDate || ""].join("|"));
+    }
+    function instructionsUrl() {
+      if (location.protocol === "file:") return null;
+      try { return new URL("api/instructions", location.href).href; }
+      catch (e) { return null; }
+    }
+    function indexInstructionItems(data) {
+      INSTRUCTIONS = {};
+      const items = data && Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
+      items.forEach((it) => { if (it && it.id) INSTRUCTIONS[it.id] = it; });
+    }
+    function readLocalInstructions() {
+      try {
+        const raw = localStorage.getItem(LS_INSTRUCTIONS);
+        if (!raw) return { items: [] };
+        const data = JSON.parse(raw);
+        return data && typeof data === "object" ? data : { items: [] };
+      } catch (e) { return { items: [] }; }
+    }
+    function writeLocalInstructions(data) {
+      localStorage.setItem(LS_INSTRUCTIONS, JSON.stringify(data));
+    }
+    function nowStamp() {
+      try {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Karachi", year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+        }).formatToParts(new Date());
+        const g = (t) => (parts.find((p) => p.type === t) || {}).value || "";
+        return `${g("year")}-${g("month")}-${g("day")} ${g("hour")}:${g("minute")}:${g("second")} Asia/Karachi`;
+      } catch (e) { return new Date().toISOString(); }
+    }
+    async function ensureInstructions() {
+      if (instructionsLoaded) return;
+      const url = instructionsUrl();
+      if (url) {
+        try {
+          const res = await fetch(url, { credentials: "same-origin", cache: "no-store" });
+          if (res.ok) {
+            indexInstructionItems(await res.json());
+            instructionsMode = "api";
+            instructionsLoaded = true;
+            return;
+          }
+        } catch (e) {}
+      }
+      indexInstructionItems(readLocalInstructions());
+      instructionsMode = "local";
+      instructionsLoaded = true;
+    }
+    function previewText(text) {
+      const t = String(text || "").trim();
+      return t.length > 140 ? t.slice(0, 140) + "…" : t;
+    }
+    function instructionBox(key, meta) {
+      const item = INSTRUCTIONS[key] || null;
+      const text = item && item.instruction ? item.instruction : "";
+      const st = item && item.instruction ? (item.status === "done" ? "saved" : "pending") : "";
+      const stLabel = item && item.instruction ? (item.status === "done" ? "Done" : "Saved · pending") : "";
+      const preview = previewText(text);
+      return `<div class="instruct-box" data-ikey="${esc(key)}" data-iname="${esc(meta.customerName||"")}" data-iphone="${esc(meta.phone||"")}" data-iaccount="${esc(meta.account||"")}" data-icid="${esc(meta.customerId||meta.orderId||"")}">
+        <div class="instruct-head">
+          <span class="instruct-label">Instruction for Bot</span>
+          <span class="instruct-status${st?" "+st:""}" data-istatus>${esc(stLabel)}</span>
+        </div>
+        <div class="instruct-preview" data-ipreview${preview?"":" hidden"}>${esc(preview)}</div>
+        <textarea class="instruct-text" rows="2" placeholder="Instruction likhein… (Enter se save, Shift+Enter nayi line)">${esc(text)}</textarea>
+        <div class="instruct-actions">
+          <button type="button" class="btn instruct-save" data-instruct-save>Save Instruction</button>
+        </div>
+      </div>`;
+    }
+    function hydrateInstructionBoxes() {
+      document.querySelectorAll("[data-ikey]").forEach((box) => {
+        const id = box.getAttribute("data-ikey");
+        const item = INSTRUCTIONS[id];
+        const ta = box.querySelector(".instruct-text");
+        const status = box.querySelector("[data-istatus]");
+        const preview = box.querySelector("[data-ipreview]");
+        const text = item && item.instruction ? item.instruction : "";
+        if (ta && document.activeElement !== ta) ta.value = text;
+        if (preview) {
+          if (text) { preview.hidden = false; preview.textContent = previewText(text); }
+          else { preview.hidden = true; preview.textContent = ""; }
+        }
+        if (status && document.activeElement !== ta) {
+          if (text) {
+            status.textContent = item.status === "done" ? "Done" : "Saved · pending";
+            status.className = "instruct-status " + (item.status === "done" ? "saved" : "pending");
+          } else if (!status.textContent || status.textContent.indexOf("Saving") < 0) {
+            status.textContent = "";
+            status.className = "instruct-status";
+          }
+        }
+      });
+    }
+    async function saveInstruction(key, text, meta, statusEl, previewEl) {
+      const instruction = String(text || "").trim();
+      const payload = {
+        id: key,
+        customerName: meta.customerName || "",
+        phone: meta.phone || "",
+        account: meta.account || "",
+        customerId: meta.customerId || "",
+        instruction,
+        status: instruction ? "pending" : "done"
+      };
+      const setStatus = (msg, cls) => {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.className = "instruct-status " + (cls || "");
+      };
+      const setPreview = (val) => {
+        if (!previewEl) return;
+        if (val) { previewEl.hidden = false; previewEl.textContent = previewText(val); }
+        else { previewEl.hidden = true; previewEl.textContent = ""; }
+      };
+      setStatus("Saving…", "");
+      const url = instructionsUrl();
+      if (url && instructionsMode !== "local") {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.items) indexInstructionItems(data);
+            else if (data.item && data.item.id) INSTRUCTIONS[data.item.id] = data.item;
+            else if (instruction) INSTRUCTIONS[key] = Object.assign({}, payload, { updatedAt: nowStamp() });
+            else delete INSTRUCTIONS[key];
+            instructionsMode = "api";
+            setStatus(instruction ? "Saved · pending" : "Cleared", instruction ? "pending" : "saved");
+            setPreview(instruction);
+            toast(instruction ? "Instruction saved" : "Instruction cleared");
+            return;
+          }
+          setStatus("Save failed", "err");
+          toast("Could not save instruction to the server");
+          return;
+        } catch (e) {
+          setStatus("Save failed", "err");
+          toast("Could not reach the server");
+          return;
+        }
+      }
+      const data = readLocalInstructions();
+      const items = Array.isArray(data.items) ? data.items.slice() : [];
+      const idx = items.findIndex((it) => it && it.id === key);
+      const now = nowStamp();
+      if (!instruction) {
+        if (idx >= 0) items.splice(idx, 1);
+        delete INSTRUCTIONS[key];
+      } else {
+        const item = Object.assign({}, idx >= 0 ? items[idx] : {}, payload, {
+          createdAt: (idx >= 0 && items[idx].createdAt) || now,
+          updatedAt: now
+        });
+        if (idx >= 0) items[idx] = item; else items.push(item);
+        INSTRUCTIONS[key] = item;
+      }
+      data.items = items;
+      data.updatedAt = now;
+      try { writeLocalInstructions(data); }
+      catch (e) {
+        setStatus("Could not save", "err");
+        toast("Could not save instruction");
+        return;
+      }
+      instructionsMode = "local";
+      setStatus(instruction ? "Saved on this device" : "Cleared", instruction ? "pending" : "saved");
+      setPreview(instruction);
+      toast(instruction ? "Instruction saved on this device" : "Instruction cleared");
+    }
+    const ORDER_SOURCE_OPTS = [
+      { id: "all", label: "All", kind: "" },
+      { id: "wa1", label: "WA-1 Promotion", kind: "active" },
+      { id: "wa2", label: "WA-2 Book House", kind: "paused" },
+      { id: "wa3", label: "WA-3 Sunrise Monthly", kind: "paused" },
+      { id: "wa4", label: "WA-4 KID", kind: "paused" },
+      { id: "social", label: "FB / IG", kind: "paused" }
+    ];
+
+
+
+    // ======================================================================
+    // Portal cards: Done button, Need Reply types, live two-way comments
+    // ======================================================================
+    let CARD_STATE = { done: {}, comments: {}, need_reply: [] };
+    let cardStateMode = "none";   // "api" | "local"
+    let cardSending = 0;
+    const CARD_META = {};
+    const OPEN_DETAIL = {};
+    let SOCIAL_FEED = null;
+    let SEED_CHATS = null;
+    const DRAFTS = {};
+    const LS_CARD_DONE = "op_card_done_v1";
+    state.showDone = { needs: false, followup: false, activity: false, soc_inbox: false, soc_comments: false, soc_flagged: false, soc_ads: false };
+    state.needsType = "all";
+
+    const h32 = (s) => { let h = 5381; s = String(s || ""); for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+    const KIND_LABEL = { needs: "Need Reply", followup: "Follow-up", activity: "Activity" };
+    const KIND_UNIT = { needs: ["item", "items"], followup: ["lead", "leads"], activity: ["entry", "entries"], soc_inbox: ["thread", "threads"], soc_comments: ["comment", "comments"], soc_flagged: ["flag", "flags"], soc_ads: ["ad", "ads"] };
+
+    function cardApiUrl(path) {
+      if (location.protocol === "file:") return null;
+      try { return new URL(path, location.href).href; } catch (e) { return null; }
+    }
+    function needRows() {
+      const extra = (CARD_STATE.need_reply || []).filter((it) => it && it.id).map((it) => Object.assign({}, it, { _nrId: it.id }));
+      return arr("needsManager").concat(extra);
+    }
+    function cardIdFor(kind, r) {
+      if (kind && kind.indexOf("soc_") === 0) return "soc:" + (r.id || (kind + ":" + h32([r.page, r.userName || r.commenterName || r.campaignName, r.date, r.messageSummary || r.commentText || r.exactCommentText || r.status].join("|"))));
+      if (r._nrId) return "nr:" + r._nrId;
+      if (kind === "needs") return needsItemKey(r) + "|" + h32(r.issueSummary);
+      if (kind === "followup") return "fu:" + [r.account, r.customerId, r.phone, r.customerName, r.interestedProduct, r.lastContactDate].join("|") + "|" + h32(r.interestNote);
+      return "act:" + [r.account, r.date, r.customerId, r.phone, r.customerName].join("|") + "|" + h32(r.summary);
+    }
+    const isDone = (id) => !!(CARD_STATE.done && CARD_STATE.done[id]);
+    function shorten(text, n) {
+      const t = String(text || "").replace(/\s+/g, " ").trim();
+      if (t.length <= n) return t;
+      const cut = t.slice(0, n);
+      const dot = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("؟ "), cut.lastIndexOf("۔ "));
+      if (dot > n * 0.45) return cut.slice(0, dot + 1);
+      const sp = cut.lastIndexOf(" ");
+      return (sp > n * 0.5 ? cut.slice(0, sp) : cut) + "…";
+    }
+    function guessProduct(text) {
+      const t = String(text || "");
+      const hard = /hard\s*copy|print(ed)?\s+(copy|issue)|parcel|dispatch|COD/i.test(t);
+      if (/KID|kids/i.test(t)) return hard ? "KID Hard Copy" : "KID";
+      if (/calendar/i.test(t)) return "Publishing / Calendar";
+      if (/writer|article|submission|mazmoon|مضمون/i.test(t)) return "Writer Submission";
+      if (/MAG|sunrise monthly/i.test(t)) {
+        if (/yearly|annual|subscription|renew/i.test(t)) return "MAG Yearly";
+        return hard ? "MAG Hard Copy" : "MAG";
+      }
+      if (/BOOK|book|bookhouse|kitab/i.test(t)) return "Books";
+      return "";
+    }
+    function contactTypeOf(r) {
+      const t = String(r.contactType || "").toLowerCase().replace(/[^a-z]/g, "");
+      if (t === "noncustomer" || t === "important") return "non_customer";
+      if (t === "customer") return "customer";
+      if (/^(staff confirmation|possible office staff)$/i.test(r.category || "")) return "non_customer";
+      if (/book\s*-?\s*(store|shop)|bookshop|bookstore|vendor|partner|distributor|publisher|supplier|wholesale|traders|enterprises|head office/i.test(r.customerName || "")) return "non_customer";
+      return "customer";
+    }
+    const NEED_NEXT = {
+      "Bulk or Stall": "Manager faisla karein: bulk rate / stall booking confirm karni hai ya nahi.",
+      "Staff Confirmation": "Confirm karein ke yeh office staff hai ya customer — phir tag theek karein.",
+      "Possible Office Staff": "Confirm karein ke yeh office staff hai ya customer.",
+      "Complaint": "Customer se rabta kar ke complaint hal karein.",
+      "Unverified Payment": "Bank / payment slip verify karein, phir order confirm karein.",
+      "Unanswered Order": "Order ka jawab dein aur dispatch confirm karein.",
+      "Unviewable Message": "Phone par message khol kar dekhein aur jawab dein.",
+      "Writer Inquiry": "Writer ko guidelines / jawab bhejein.",
+      "School Inquiry": "School ko rates aur offer bhejein.",
+      "Book Inquiry": "Book ki availability aur price bata kar jawab dein.",
+      "Unanswered Inquiry": "Inquiry ka jawab dein.",
+      "Book Order": "Order confirm kar ke payment / address lein.",
+      "Wrong template sent": "Customer se maazrat kar ke sahi message bhejein.",
+      "Special Discount": "Discount ka faisla karein aur customer ko bataein.",
+      "Delivery Problem": "Dispatch / courier check kar ke customer ko update dein.",
+      "Other": "Chat dekh kar faisla karein."
+    };
+    function needNextStep(r) {
+      if (r.nextStep) return r.nextStep;
+      if (contactTypeOf(r) === "non_customer" && !/staff/i.test(r.category || "")) return "Manager khud personally jawab dein.";
+      return NEED_NEXT[r.category] || "Chat dekh kar Manager jawab / faisla dein.";
+    }
+    function followNextStep(r) {
+      const st = String(r.status || "");
+      if (/stopped|not interested/i.test((r.stage || "") + st)) return "Koi follow-up nahi bhejna — customer ne roka hua hai.";
+      if (/not delivered|on hold/i.test(st)) return "Message deliver nahi hua — number check karein ya doosre tareeqe se rabta karein.";
+      if (/gently/i.test(st)) return "Narmi se (gently) follow-up message bhejein.";
+      if (/overdue/i.test(st)) return "Aaj hi follow-up message bhejein" + (r.nextFollowUpDate ? " (due tha " + r.nextFollowUpDate + ")." : ".");
+      if (/due/i.test(st)) return "Follow-up message bhejein" + (r.nextFollowUpDate ? " (" + r.nextFollowUpDate + ")." : ".");
+      return "Customer ka jawab dekh kar follow-up karein.";
+    }
+    function activityNextStep(r) {
+      const st = String(r.resolutionStatus || "");
+      if (/escalat/i.test(st)) return "Need Reply tab mein dekh kar Manager faisla karein.";
+      if (/follow/i.test(st)) return "Customer ko follow-up bhejein.";
+      if (/progress/i.test(st)) return "Kaam jari hai — mukammal hone par Done karein.";
+      return "Koi action zaroori nahi — sirf record ke liye hai.";
+    }
+    function fmtCmTime(stamp) {
+      const m = String(stamp || "").match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);
+      if (!m) return String(stamp || "");
+      const mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1] || m[2];
+      let hh = +m[4]; const ap = hh >= 12 ? "PM" : "AM"; hh = hh % 12 || 12;
+      return `${+m[3]} ${mon} · ${hh}:${m[5]} ${ap}`;
+    }
+    function threadHtml(id) {
+      const list = (CARD_STATE.comments && CARD_STATE.comments[id]) || [];
+      if (!list.length) return `<div class="cm-empty">Abhi koi comment nahi — neeche likh kar bot ko bhejein.</div>`;
+      let html = list.map((c) => `<div class="cm ${c.author === "bot" ? "bot" : "me"}">
+          <div class="cm-who">${c.author === "bot" ? "🤖 Bot" : "Manager"} · ${esc(fmtCmTime(c.created_at))}</div>
+          <div class="cm-text">${esc(c.text).replace(/\n/g, "<br>")}</div></div>`).join("");
+      const last = list[list.length - 1];
+      if (last.author !== "bot") {
+        html += last.delivery === "failed"
+          ? `<div class="cm-status err">⚠ Bot ko notify nahi ho saka — dobara comment bhejein.</div>`
+          : `<div class="cm-status">Sent to bot — replying shortly<span class="dots"><i>.</i><i>.</i><i>.</i></span></div>`;
+      }
+      return html;
+    }
+    function threadSig(id) {
+      const list = (CARD_STATE.comments && CARD_STATE.comments[id]) || [];
+      const last = list[list.length - 1];
+      return list.length + ":" + (last ? last.id + ":" + (last.delivery || "") + ":" + last.author : "");
+    }
+    function commentBlock(id) {
+      const n = ((CARD_STATE.comments && CARD_STATE.comments[id]) || []).length;
+      const live = cardStateMode !== "local";
+      return `<div class="cm-block">
+        <div class="cm-title">💬 Comments <span class="cm-count" data-cm-count>${n ? "(" + n + ")" : ""}</span></div>
+        <div class="cm-thread" data-cid="${esc(id)}" data-sig="${esc(threadSig(id))}">${threadHtml(id)}</div>
+        ${live ? `<div class="cm-form">
+          <textarea class="cm-input" rows="2" data-cid="${esc(id)}" placeholder="Message likhein… (Enter se bhejein, Shift+Enter nayi line)">${esc(DRAFTS[id] || "")}</textarea>
+          <button type="button" class="btn cm-send" data-cm-send="${esc(id)}">Send Comment</button>
+        </div>` : `<div class="cm-empty">Comments sirf live portal par chalte hain (file se khola gaya hai).</div>`}
+      </div>`;
+    }
+    function pcard(kind, r, o) {
+      const id = o.id;
+      const done = isDone(id);
+      CARD_META[id] = {
+        card_type: kind, customer_name: o.name, phone: cardPhone(r) || "", account: r.account || "",
+        product: o.product || "", status_label: o.statusLabel || "", what_happened: o.metaWhat || o.what || "", next_step: o.next || ""
+      };
+      const phone = waLinks(cardPhone(r)) || `<span class="pc-nophone">${esc(o.noPhone || "No phone saved")}</span>`;
+      if (o.openFn) OPEN_DETAIL[id] = o.openFn;
+      const doneInfo = done ? `<div class="pc-doneinfo">✓ Done · ${esc((CARD_STATE.done[id] || {}).done_at || "")}</div>` : "";
+      return `<article class="pcard ${o.cls || ""} ${done ? "is-done" : ""}" data-card-id="${esc(id)}" data-kind="${kind}"${o.openFn ? ' data-openable="1"' : ""}>
+        <div class="pc-head">
+          <p class="name">${esc(o.name || "Unsaved contact")}</p>
+          <div class="pc-badges">${o.badges || ""}</div>
+        </div>
+        <div class="pc-contact">${phone}${o.metaLine ? `<span class="pc-meta">${o.metaLine}</span>` : ""}</div>
+        <div class="pc-pills">${o.product ? `<span class="pc-prod">${esc(o.product)}</span>` : ""}${o.typePill || ""}${o.statusBadge || ""}</div>
+        <div class="pc-sum">
+          <div class="pc-line"><b>Kya hua:</b> ${esc(o.what || "—")}</div>
+          <div class="pc-line next"><b>Agla step:</b> ${esc(o.next || "—")}</div>
+        </div>
+        ${notes(o.details || "")}
+        ${doneInfo}
+        <div class="pc-actions">
+          ${done
+            ? `<button type="button" class="pc-restore" data-card-restore="${esc(id)}">↺ Restore</button>`
+            : `<button type="button" class="pc-done" data-card-done="${esc(id)}">✓ Done</button>`}
+          ${o.openFn ? `<button type="button" class="pc-open" data-open-card="${esc(id)}">⤢ Poori detail kholein</button>` : ""}
+        </div>
+        ${commentBlock(id)}
+      </article>`;
+    }
+    function cardToolbar(kind, shownCount, doneN, extraHtml) {
+      const [one, many] = KIND_UNIT[kind];
+      const on = !!state.showDone[kind];
+      return `<div class="toolbar">${searchBox()}
+        <p class="meta" style="margin:0" data-active-count="${kind}">${shownCount} ${shownCount === 1 ? one : many}${on ? " (done)" : ""}</p>
+        <button type="button" class="filter-pill done-chip ${on ? "on" : ""}" data-done-toggle="${kind}" data-done-n="${doneN}">${on ? "← Back to active" : "Show Done (" + doneN + ")"}</button>
+      </div>${extraHtml || ""}`;
+    }
+    function splitDone(kind, rows) {
+      const doneN = rows.filter((r) => isDone(cardIdFor(kind, r))).length;
+      const showDoneOnly = !!state.showDone[kind];
+      return { doneN, rows: rows.filter((r) => isDone(cardIdFor(kind, r)) === showDoneOnly) };
+    }
+    function activeCount(kind, account) {
+      const list = kind === "needs" ? needRows() : arr(kind === "followup" ? "followUp" : "dailyActivity");
+      return list.filter((r) => byAccount(r, account) && !isDone(cardIdFor(kind, r))).length;
+    }
+    function subTabCount(sub, account) {
+      const kind = { escalations: "needs", followup: "followup", activity: "activity" }[sub];
+      if (!kind) return "";
+      return ` <span class="tab-n" data-tab-n="${kind}">${activeCount(kind, account)}</span>`;
+    }
+
+    const prioKey = (r) => { const p = String(r.priority || "").toLowerCase(); return /^high|urgent/.test(p) ? "high" : /^low/.test(p) ? "low" : "medium"; };
+    const prioRank = { high: 0, medium: 1, low: 2 };
+    const prioLabel = (r) => ({ high: "High", medium: "Medium", low: "Low" })[prioKey(r)];
+    const newestKey = (r) => { const t = String(r.addedAt || r.date || "").slice(0, 19); return t.length === 10 ? t + " 00:00:00" : t; };
+    function renderEscalations(account, jump) {
+      const globalView = !account;
+      let base = needRows().filter((r) => byAccount(r, account));
+      if (jump === "open") base = base.filter((r) => (r.status || "Open") === "Open");
+      const pausedN = globalView ? base.filter((r) => !isActiveAccount(r.account) && (r.status || "Open") === "Open" && !isDone(cardIdFor("needs", r))).length : 0;
+      if (globalView && state.needsActiveOnly) base = base.filter((r) => isActiveAccount(r.account));
+      const typeCounts = { all: base.length, customer: 0, non_customer: 0 };
+      base.forEach((r) => { typeCounts[contactTypeOf(r)] += 1; });
+      const sourceCounts = { all: base.length, wa1: 0, wa2: 0, wa3: 0, wa4: 0, social: 0 };
+      base.forEach((r) => {
+        const ch = channelInfo(r);
+        if (ch.group === "social") sourceCounts.social += 1;
+        else if (sourceCounts[ch.id] != null) sourceCounts[ch.id] += 1;
+      });
+      let rows = base;
+      if (state.needsType !== "all") rows = rows.filter((r) => contactTypeOf(r) === state.needsType);
+      if (globalView && state.needsSource && state.needsSource !== "all") rows = rows.filter((r) => matchesChannelFilter(r, state.needsSource));
+      const sd = splitDone("needs", rows);
+      rows = sd.rows.filter((r) => qmatch(r, ["customerName","phone","customerId","category","issueSummary","priority","status","notes","account","source","channel","platform","type"]));
+      const prioCounts = { all: rows.length, high: 0, medium: 0, low: 0 };
+      rows.forEach((r) => { prioCounts[prioKey(r)] += 1; });
+      if (state.needsPrio && state.needsPrio !== "all") rows = rows.filter((r) => prioKey(r) === state.needsPrio);
+      rows = rows.slice().sort((a, b) => (prioRank[prioKey(a)] - prioRank[prioKey(b)]) || newestKey(b).localeCompare(newestKey(a)));
+      const prioPills = `<div class="pills" style="margin:0 0 10px">${[["all","All priorities"],["high","🔴 High"],["medium","🟠 Medium"],["low","⚪ Low"]].map(([id, l]) =>
+        `<button type="button" class="filter-pill prio-pill ${(state.needsPrio || "all") === id ? "on" : ""}" data-needs-prio="${id}">${esc(l)} <span class="src-count">${prioCounts[id] || 0}</span></button>`).join("")}</div>`;
+      const liveInd = `<div class="live-ind"><span class="live-badge ${LIVE.ok === false ? "bad" : ""}"><span class="ld"></span><span data-live-upd>Live updated ${esc(pkTime(LIVE.at || new Date()).slice(0,5))} PKT</span></span><span style="font-weight:600;color:#475569">· High first, newest first · auto-refreshes</span></div>`;
+      const typePills = `<div class="pills" style="margin:0 0 10px">${[["all","All"],["customer","Customer"],["non_customer","Non-Customer / Important"]].map(([id, l]) =>
+        `<button type="button" class="filter-pill ${state.needsType === id ? "on" : ""}" data-needs-type="${id}">${esc(l)} <span class="src-count">${typeCounts[id] || 0}</span></button>`).join("")}</div>`;
+      const sourcePills = globalView ? `<div class="pills" style="margin:0 0 12px">${ORDER_SOURCE_OPTS.map((it) => {
+        const n = sourceCounts[it.id];
+        const count = (it.id === "all" || n) ? ` <span class="src-count">${n||0}</span>` : "";
+        return `<button type="button" class="filter-pill ${state.needsSource===it.id?"on":""}" data-needs-source="${esc(it.id)}">${esc(it.label)}${count}</button>`;
+      }).join("")}</div>` : "";
+      const activeToggle = globalView ? `<div class="pills" style="margin:0 0 10px"><button type="button" class="filter-pill ${state.needsActiveOnly ? "on" : ""}" data-needs-active="1">${state.needsActiveOnly ? "✓ Active accounts only (WA-1 + MAG pages) — tap to include paused (" + pausedN + ")" : "Show active accounts only"}</button></div>` : "";
+      return `
+        ${cardToolbar("needs", rows.length, sd.doneN, liveInd + prioPills + activeToggle + typePills + sourcePills)}
+        ${rows.length ? `<div class="list" data-list="needs">${rows.map((r) => {
+          const ch = channelInfo(r);
+          const ct = contactTypeOf(r);
+          const prod = guessProduct([r.issueSummary, r.notes, r.category].join(" "));
+          const what = shorten(r.issueSummary, 230);
+          const metaBits = [r.customerId, r.date].filter(Boolean).map((v) => esc(v)).join(" · ");
+          return pcard("needs", r, {
+            id: cardIdFor("needs", r), name: r.customerName || "Unsaved contact",
+            cls: (r.priority || "").toLowerCase(),
+            badges: badgeSafe(ch.label, ch.cls),
+            product: r.category + (prod && prod !== r.category ? " · " + prod : ""),
+            typePill: `<span class="pc-type ${ct}">${ct === "customer" ? "Customer" : "Non-Customer / Important"}</span>`,
+            statusBadge: badgeSafe((r.priority ? prioLabel(r) + " Priority" : "") + (r.status ? " · " + r.status : ""), r.priority ? prioKey(r) : "pending"),
+            statusLabel: (r.priority || "") + " · " + (r.status || "Open"),
+            metaLine: metaBits, what, next: needNextStep(r),
+            details: [r.issueSummary && r.issueSummary.length > what.length ? "<b>Poori detail:</b> " + esc(r.issueSummary) : "", r.notes ? esc(r.notes) : ""].filter(Boolean).join("<br><br>")
+          });
+        }).join("")}</div>` : empty(state.showDone.needs ? "Koi Done item nahi" : "Koi reply baqi nahi", state.showDone.needs ? "" : "Is filter mein abhi kuch reply ke liye pending nahi.")}
+      `;
+    }
+    function renderFollow(account, jump) {
+      let base = arr("followUp").filter((r) => byAccount(r, account));
+      if (jump === "overdue") base = base.filter((r) => isTrulyOverdue(r));
+      const sd = splitDone("followup", base);
+      const rows = sd.rows.filter((r) => qmatch(r, ["customerName","phone","interestedProduct","interestNote","stage","status","notes"]));
+      return `
+        ${cardToolbar("followup", rows.length, sd.doneN)}
+        ${rows.length ? `<div class="list" data-list="followup">${rows.map((r) => {
+          const ch = channelInfo(r);
+          const st = String(r.status || "");
+          const stShort = st.split(/\s+[—-]\s+/)[0];
+          const stopped = /stopped|not interested/i.test((r.stage || "") + st);
+          const label = stopped ? "Not Interested · Stopped" : `${r.stage || "Follow-up"} Follow-up · ${stShort || "Open"}`;
+          const cls = stopped ? "readonly" : /overdue/i.test(st) ? "pending" : /due/i.test(st) ? "due" : /hold/i.test(st) ? "slate" : "teal";
+          const hot = /hot lead/i.test(r.interestNote || "");
+          const what = shorten(String(r.interestNote || "").replace(/\s*Hot lead\.?\s*$/i, ""), 230);
+          return pcard("followup", r, {
+            id: cardIdFor("followup", r), name: r.customerName || "Unsaved contact",
+            badges: badgeSafe(ch.label, ch.cls) + (hot ? badgeSafe("🔥 Hot Lead", "needs") : ""),
+            product: r.interestedProduct || "Product not noted",
+            statusBadge: badgeSafe(label, cls), statusLabel: label,
+            metaLine: esc(`Last: ${r.lastContactDate || "—"} · Next: ${r.nextFollowUpDate || "—"}` + (r.followUpCount != null && r.followUpCount !== "" ? ` · Follow-ups sent: ${r.followUpCount}` : "")),
+            what, next: followNextStep(r),
+            details: [r.interestNote && r.interestNote.length > what.length ? "<b>Poori detail:</b> " + esc(r.interestNote) : "", esc([r.customerId, r.account].filter(Boolean).join(" · ")), r.notes ? esc(r.notes) : ""].filter(Boolean).join("<br><br>")
+          });
+        }).join("")}</div>` : empty(state.showDone.followup ? "Koi Done item nahi" : "Koi follow-up baqi nahi")}
+      `;
+    }
+    function renderActivity(account) {
+      const base = arr("dailyActivity").filter((r) => byAccount(r, account));
+      const sd = splitDone("activity", base);
+      const rows = sd.rows.filter((r) => qmatch(r, ["customerName","phone","summary","actionTaken","resolutionStatus","notes"]));
+      return `
+        ${cardToolbar("activity", rows.length, sd.doneN)}
+        ${rows.length ? `<div class="list" data-list="activity">${rows.map((r) => {
+          const ch = channelInfo(r);
+          const st = r.resolutionStatus || "Logged";
+          const cls = /escalat/i.test(st) ? "needs" : /follow/i.test(st) ? "pending" : /progress/i.test(st) ? "teal" : "slate";
+          const prod = guessProduct([r.summary, r.actionTaken, r.notes].join(" ")) || ch.label;
+          const what = shorten(r.summary, 230);
+          const nm = r.customerName && r.customerName !== "—" ? r.customerName : "Account summary";
+          return pcard("activity", r, {
+            id: cardIdFor("activity", r), name: nm,
+            badges: badgeSafe(ch.label, ch.cls),
+            product: prod,
+            statusBadge: badgeSafe(st, cls), statusLabel: st,
+            metaLine: esc([r.date, r.customerId].filter(Boolean).join(" · ")),
+            noPhone: "No customer contact (summary entry)",
+            what, next: activityNextStep(r),
+            details: [r.summary && r.summary.length > what.length ? "<b>Poori detail:</b> " + esc(r.summary) : "", r.actionTaken ? "<b>Kya kiya gaya:</b> " + esc(r.actionTaken) : "", r.notes ? esc(r.notes) : ""].filter(Boolean).join("<br><br>")
+          });
+        }).join("")}</div>` : empty(state.showDone.activity ? "Koi Done item nahi" : "Koi activity nahi")}
+      `;
+    }
+
+    // ---- state load / polling -------------------------------------------
+    function readLocalDone() { try { return JSON.parse(localStorage.getItem(LS_CARD_DONE) || "{}") || {}; } catch (e) { return {}; } }
+    function writeLocalDone() { try { localStorage.setItem(LS_CARD_DONE, JSON.stringify(CARD_STATE.done || {})); } catch (e) {} }
+    const doneSig = () => Object.keys(CARD_STATE.done || {}).sort().join("\n") + "#" + (CARD_STATE.need_reply || []).map((x) => x.id + ":" + (x.status || "")).join(",");
+    async function fetchCardState() {
+      const url = cardApiUrl("api/card-state");
+      if (!url) return null;
+      const res = await fetch(url, { credentials: "same-origin", cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (!data || !data.ok) throw new Error("bad state");
+      return { done: data.done || {}, comments: data.comments || {}, need_reply: data.need_reply || [], build: data.build || "" };
+    }
+    async function ensureCardState() {
+      try {
+        const st = await fetchCardState();
+        if (st) { CARD_STATE = st; cardStateMode = "api"; return; }
+      } catch (e) {}
+      cardStateMode = "local";
+      CARD_STATE = { done: readLocalDone(), comments: {}, need_reply: [] };
+    }
+    function cardViewActive() {
+      const v = state.view;
+      return v === "needs" || v === "followups" || v === "social" || (WA_MAP[v] && ["escalations", "followup", "activity"].includes(state.waSub));
+    }
+    function userIsTyping() {
+      const a = document.activeElement;
+      if (a && a.classList && a.classList.contains("cm-input")) return true;
+      return Object.values(DRAFTS).some((v) => String(v || "").trim());
+    }
+    function updateThreadsInDom() {
+      document.querySelectorAll(".cm-thread[data-cid]").forEach((el) => {
+        const id = el.getAttribute("data-cid");
+        const sig = threadSig(id);
+        if (el.getAttribute("data-sig") === sig) return;
+        const prevBot = /:bot$/.test(el.getAttribute("data-sig") || "");
+        el.setAttribute("data-sig", sig);
+        el.innerHTML = threadHtml(id);
+        el.scrollTop = el.scrollHeight;
+        const card = el.closest(".pcard");
+        const n = ((CARD_STATE.comments && CARD_STATE.comments[id]) || []).length;
+        const cnt = card && card.querySelector("[data-cm-count]");
+        if (cnt) cnt.textContent = n ? "(" + n + ")" : "";
+        if (card && /:bot$/.test(sig) && !prevBot) {
+          card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+        }
+      });
+    }
+    async function pollCardState() {
+      if (document.hidden || cardSending > 0 || cardStateMode !== "api") return;
+      try {
+        const before = doneSig();
+        const st = await fetchCardState();
+        if (!st || cardSending > 0) return;
+        if (st.build) {
+          const mine = (document.querySelector('meta[name="op-build"]') || {}).content || "";
+          if (mine && st.build !== mine) {
+            if (!userBusy()) { location.reload(); return; }
+            showBuildBanner();
+          }
+        }
+        CARD_STATE = st;
+        updateThreadsInDom();
+        if (before !== doneSig()) {
+          if (state.view === "dashboard" || cardViewActive()) softRender();
+          else refreshTabCounts();
+        }
+      } catch (e) {}
+    }
+    function startCardPolling() {
+      setInterval(pollCardState, 10000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) pollCardState(); });
+      document.addEventListener("input", (e) => {
+        const t = e.target;
+        if (t && t.classList && t.classList.contains("cm-input")) DRAFTS[t.getAttribute("data-cid")] = t.value;
+      });
+      document.addEventListener("keydown", (e) => {
+        const t = e.target;
+        if (!t || !t.classList || e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+        if (t.classList.contains("cm-input")) {
+          e.preventDefault();
+          sendComment(t.getAttribute("data-cid"), t);
+        } else if (t.classList.contains("instruct-text")) {
+          e.preventDefault();
+          const b = t.closest("[data-ikey]") && t.closest("[data-ikey]").querySelector("[data-instruct-save]");
+          if (b) b.click();
+        }
+      });
+    }
+    function findCardEl(id) { return Array.from(document.querySelectorAll("[data-card-id]")).find((el) => el.getAttribute("data-card-id") === id) || null; }
+    function refreshTabCounts() {
+      const v = state.view;
+      if (WA_MAP[v]) {
+        const account = WA_MAP[v].account;
+        document.querySelectorAll("[data-tab-n]").forEach((el) => { el.textContent = activeCount(el.getAttribute("data-tab-n"), account); });
+      }
+    }
+    function afterCardChange(kind, toState) {
+      const list = document.querySelector(`[data-list="${kind}"]`);
+      const n = list ? list.querySelectorAll(".pcard:not(.pc-leaving)").length : 0;
+      const meta = document.querySelector(`[data-active-count="${kind}"]`);
+      if (meta) {
+        const [one, many] = KIND_UNIT[kind];
+        meta.textContent = `${n} ${n === 1 ? one : many}${state.showDone[kind] ? " (done)" : ""}`;
+      }
+      const chip = document.querySelector(`[data-done-toggle="${kind}"]`);
+      if (chip) {
+        let dn = parseInt(chip.getAttribute("data-done-n") || "0", 10) + (toState === "done" ? 1 : -1);
+        dn = Math.max(0, dn);
+        chip.setAttribute("data-done-n", String(dn));
+        if (!state.showDone[kind]) chip.textContent = `Show Done (${dn})`;
+      }
+      if (list && !n) list.outerHTML = empty(state.showDone[kind] ? "Koi Done item nahi" : "Sab kaam ho gaya ✓", "");
+      refreshTabCounts();
+    }
+    async function setCardDone(id, toState) {
+      const el = findCardEl(id);
+      const kind = el ? el.getAttribute("data-kind") : "";
+      const meta = CARD_META[id] || {};
+      const prev = CARD_STATE.done[id];
+      if (toState === "done") CARD_STATE.done[id] = { done_at: nowStamp(), by: "manager" };
+      else delete CARD_STATE.done[id];
+      if (el) {
+        el.style.maxHeight = el.offsetHeight + "px";
+        void el.offsetHeight;
+        el.classList.add("pc-leaving");
+      }
+      try {
+        if (cardStateMode === "api") {
+          const res = await fetch(cardApiUrl("api/card-state"), {
+            method: "POST", credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(Object.assign({ card_id: id, state: toState }, meta))
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error("save failed");
+        } else {
+          writeLocalDone();
+        }
+      } catch (e) {
+        if (prev) CARD_STATE.done[id] = prev; else delete CARD_STATE.done[id];
+        if (el) { el.classList.remove("pc-leaving"); el.style.maxHeight = ""; }
+        toast("Save nahi hua — dobara try karein");
+        return;
+      }
+      toast(toState === "done" ? "Done ✓" : "Restored");
+      setTimeout(() => {
+        if (el && el.parentNode) el.remove();
+        if (kind) afterCardChange(kind, toState);
+        if (state.view === "dashboard") render();
+      }, 380);
+    }
+    async function sendComment(id, ta) {
+      const text = String(ta ? ta.value : (DRAFTS[id] || "")).trim();
+      if (!text) { toast("Pehle comment likhein"); return; }
+      if (cardStateMode !== "api") { toast("Comments ke liye live portal kholein"); return; }
+      const meta = CARD_META[id] || {};
+      const tmp = { id: "tmp" + Date.now(), author: "manager", text, created_at: nowStamp(), delivery: "pending" };
+      (CARD_STATE.comments[id] = CARD_STATE.comments[id] || []).push(tmp);
+      DRAFTS[id] = ""; if (ta) ta.value = "";
+      updateThreadsInDom();
+      cardSending++;
+      let ok = false, authFail = false;
+      const waits = [0, 1500, 4000, 9000, 15000];
+      for (let attempt = 0; attempt < waits.length && !ok && !authFail; attempt++) {
+        if (waits[attempt]) await new Promise((r) => setTimeout(r, waits[attempt]));
+        try {
+          const res = await fetch(cardApiUrl("api/card-comments"), {
+            method: "POST", credentials: "same-origin", cache: "no-store",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(Object.assign({ card_id: id, text, client_id: tmp.id }, meta))
+          });
+          if (res.status === 401 || res.status === 403) { authFail = true; break; }
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) continue;
+          const list = CARD_STATE.comments[id];
+          const i = list.findIndex((c) => c.id === tmp.id);
+          if (i >= 0) list[i] = data.comment;
+          ok = true;
+        } catch (e) { /* network / server restarting: retry */ }
+      }
+      if (!ok) {
+        tmp.delivery = "failed";
+        if (authFail) { DRAFTS[id] = text; toast("Login expire hua — page reload karke dobara bhejein (text safe hai)"); }
+        else toast("Comment send nahi hua — dobara koshish karein");
+      }
+      cardSending--;
+      updateThreadsInDom();
+    }
+
+
+    let LIVE_ORDERS = [];
+    let liveOrdersAt = "";
+    function allOrderRows() {
+      const live = Array.isArray(LIVE_ORDERS) ? LIVE_ORDERS : [];
+      const ids = new Set(live.map((r) => String((r && (r.orderId || r.id)) || "")).filter(Boolean));
+      const crm = arr("orders").filter((r) => {
+        const id = String((r && (r.orderId || r.id)) || "");
+        return !id || !ids.has(id);
+      });
+      return live.concat(crm);
+    }
+    function fmtRs(val) {
+      if (val === "" || val == null || val === "—") return "—";
+      const n = Number(val);
+      if (!Number.isFinite(n)) return "—";
+      return "Rs " + n.toLocaleString("en-PK");
+    }
+    function orderAmountValue(r) {
+      if (!r) return null;
+      const raw = r.total_pkr ?? r.amountPkr ?? r.amount ?? r.total;
+      if (raw === "" || raw == null) return null;
+      const n = Number(String(raw).replace(/,/g, "").replace(/^\s*Rs\s*/i, "").trim());
+      return Number.isFinite(n) ? n : null;
+    }
+    function orderItemsLabel(r) {
+      if (!r) return "";
+      if (r.order_summary) return String(r.order_summary);
+      const items = r.items;
+      if (Array.isArray(items) && items.length) {
+        return items.map((it) => {
+          if (it == null) return "";
+          if (typeof it === "string") return it;
+          const name = it.name || it.product || it.title || it.item || "";
+          const qty = it.qty || it.quantity;
+          return qty ? (name + " × " + qty) : name;
+        }).filter(Boolean).join(", ");
+      }
+      if (items && typeof items === "string") return items;
+      const prod = String(r.product || "").trim();
+      const qty = r.quantity || r.qty;
+      if (prod && qty) return prod + " × " + qty;
+      return prod;
+    }
+    function orderPaymentKind(r) {
+      const t = [r && r.paymentMethod, r && r.payment_method, r && r.payType, r && r.paymentType]
+        .map((x) => String(x || "")).join(" ");
+      if (/\bCOD\b|cash on delivery|cash-on-delivery/i.test(t)) return "cod";
+      if (/slip|online|bank|transfer|ibft|easypaisa|jazzcash|raast/i.test(t)) return "slip";
+      if (r && (r.paymentSlipFile || r.paymentSlipUrl)) return "slip";
+      return t.trim() ? "slip" : "unknown";
+    }
+    function orderIsReceived(r) {
+      const kind = orderPaymentKind(r);
+      const status = [r && r.paymentStatus, r && r.collectionStatus, r && r.codCollected, r && r.bankVerified]
+        .map((x) => String(x || "")).join(" ");
+      if (kind === "cod") {
+        return /^(Yes|true)$/i.test(String((r && r.codCollected) || "")) ||
+          /\b(collected|received|paid|cleared)\b/i.test(status);
+      }
+      return (r && r.bankVerified === "Yes") || /\b(verified|received|paid|cleared|confirmed)\b/i.test(String((r && r.paymentStatus) || ""));
+    }
+    function findCustomerForOrder(r) {
+      const list = typeof CUSTOMERS !== "undefined" ? CUSTOMERS : [];
+      const cid = String((r && (r.customerId || r.customer_id)) || "").trim();
+      if (cid) {
+        const byId = list.find((x) => x && x.id === cid);
+        if (byId) return byId;
+      }
+      const d = waDigits(cardPhone(r));
+      if (!d) return null;
+      const key = d.length >= 10 ? d.slice(-10) : d;
+      return list.find((x) => {
+        const p = waDigits(x && x.phone);
+        return p && (p.slice(-10) === key || p === d);
+      }) || null;
+    }
+    function slipHref(file) {
+      const s = String(file || "").trim().replace(/\\/g, "/");
+      if (!s || s.indexOf("..") >= 0 || /[\s<>"']/.test(s) && !/^Order_Slips\//i.test(s)) return "";
+      if (/^https?:\/\//i.test(s)) return "";
+      if (/^Order_Slips\//i.test(s)) return s;
+      return "";
+    }
+    function slipBlock(r) {
+      const file = (r && (r.paymentSlipFile || r.paymentSlipUrl)) || "";
+      const href = slipHref(file);
+      if (!href) return file ? `<div class="dim">Slip: ${esc(file)}</div>` : "";
+      const name = href.split("/").pop() || "View slip";
+      const isImg = /\.(jpe?g|png|webp|gif)$/i.test(href);
+      const thumb = isImg ? `<img class="slip-thumb" src="${esc(href)}" alt="Payment slip">` : "";
+      return `<a class="slip-link" href="${esc(href)}" target="_blank" rel="noopener">${thumb}<span>View payment slip · ${esc(name)}</span></a>`;
+    }
+    function earningsFor(rows) {
+      const out = {
+        received: 0, pending: 0,
+        onlineCount: 0, onlineTotal: 0, onlineReceived: 0,
+        codCount: 0, codTotal: 0, codReceived: 0,
+        unknownCount: 0
+      };
+      rows.forEach((r) => {
+        const amt = orderAmountValue(r) || 0;
+        const kind = orderPaymentKind(r);
+        const got = orderIsReceived(r);
+        if (kind === "cod") {
+          out.codCount += 1; out.codTotal += amt;
+          if (got) { out.codReceived += amt; out.received += amt; }
+          else out.pending += amt;
+        } else if (kind === "slip") {
+          out.onlineCount += 1; out.onlineTotal += amt;
+          if (got) { out.onlineReceived += amt; out.received += amt; }
+          else out.pending += amt;
+        } else {
+          out.unknownCount += 1;
+          if (got) out.received += amt; else out.pending += amt;
+        }
+      });
+      return out;
+    }
+    function earningsBar(rows) {
+      const e = earningsFor(rows);
+      const pending = e.pending
+        ? `<p class="earn-pending">Pending (not yet received): ${esc(fmtRs(e.pending))}</p>`
+        : "";
+      return `<div class="earn-bar">
+        <div class="earn-card total">
+          <div class="earn-label">Total Earnings</div>
+          <div class="earn-num">${esc(fmtRs(e.received))}</div>
+          <div class="earn-sub">Received from verified / collected orders</div>
+        </div>
+        <div class="earn-card online">
+          <div class="earn-label">Online / Payment Slip</div>
+          <div class="earn-num">${esc(fmtRs(e.onlineReceived))}</div>
+          <div class="earn-sub">${e.onlineCount} order${e.onlineCount===1?"":"s"}${e.onlineTotal && e.onlineTotal!==e.onlineReceived ? " · booked " + fmtRs(e.onlineTotal) : ""}</div>
+        </div>
+        <div class="earn-card cod">
+          <div class="earn-label">COD</div>
+          <div class="earn-num">${esc(fmtRs(e.codReceived))}</div>
+          <div class="earn-sub">${e.codCount} order${e.codCount===1?"":"s"}${e.codTotal && e.codTotal!==e.codReceived ? " · booked " + fmtRs(e.codTotal) : ""}</div>
+        </div>
+      </div>${pending}`;
+    }
+    async function loadLiveOrders() {
+      const url = cardApiUrl("api/orders");
+      if (!url) return false;
+      try {
+        const res = await fetch(url, { credentials: "same-origin", cache: "no-store" });
+        if (!res.ok) return false;
+        const j = await res.json();
+        if (!j || !j.ok) return false;
+        const next = Array.isArray(j.orders) ? j.orders : [];
+        const sig = (j.updatedAt || "") + "|" + JSON.stringify(next);
+        const prev = liveOrdersAt + "|" + JSON.stringify(LIVE_ORDERS);
+        LIVE_ORDERS = next;
+        liveOrdersAt = j.updatedAt || "";
+        return sig !== prev;
+      } catch (e) { return false; }
+    }
+
+    function renderOrders(account, jump) {
+      const globalView = !account;
+      let rows = allOrderRows().filter((r) => byAccount(r, account)).filter((r) => qmatch(r, ["orderId","customerName","phone","address","product","items","order_summary","dispatchStatus","notes","account","source","channel","platform","type","paymentMethod","customerId"]));
+      if (jump === "pending") rows = rows.filter((r) => r.dispatchStatus === "Pending Verification");
+      const sourceCounts = { all: rows.length, wa1: 0, wa2: 0, wa3: 0, wa4: 0, social: 0 };
+      rows.forEach((r) => {
+        const ch = channelInfo(r);
+        if (ch.group === "social") sourceCounts.social += 1;
+        else if (sourceCounts[ch.id] != null) sourceCounts[ch.id] += 1;
+      });
+      if (globalView && state.ordersSource && state.ordersSource !== "all") {
+        rows = rows.filter((r) => matchesChannelFilter(r, state.ordersSource));
+      }
+      const sourcePills = globalView ? `<div class="pills" style="margin:0 0 12px">${ORDER_SOURCE_OPTS.map((it) => {
+        const n = sourceCounts[it.id];
+        const mark = it.kind === "active" ? `<span class="track-pill active">ACTIVE</span>` : (it.kind === "paused" ? `<span class="track-pill paused">PAUSED</span>` : "");
+        const count = (it.id === "all" || n) ? ` <span class="src-count">${n||0}</span>` : "";
+        return `<button type="button" class="filter-pill ${state.ordersSource===it.id?"on":""}" data-orders-source="${esc(it.id)}">${esc(it.label)}${count}${mark}</button>`;
+      }).join("")}</div>` : "";
+      const pausedBanner = (globalView && ORDER_SOURCE_OPTS.some((it) => it.id === state.ordersSource && it.kind === "paused"))
+        ? `<div class="paused-banner">Tracking paused — active tracking is currently on WA-1 Promotion only</div>`
+        : "";
+      const emptyState = empty(
+        "No confirmed orders yet",
+        "New confirmed orders and payments from 2 Dec 2026 onward will appear here."
+      );
+      return `
+        ${earningsBar(rows)}
+        <div class="toolbar">${searchBox("Search order, name, phone…")}<p class="meta" style="margin:0">${rows.length} order${rows.length===1?"":"s"}</p></div>
+        ${sourcePills}${pausedBanner}
+        ${rows.length ? `<div class="order-grid">${rows.map((r) => {
+          const amt = fmtRs(orderAmountValue(r));
+          const items = orderItemsLabel(r) || "—";
+          const ok = r.bankVerified === "Yes";
+          const ch = channelInfo(r);
+          const kind = orderPaymentKind(r);
+          const payTag = kind === "cod"
+            ? `<span class="pay-tag cod">COD</span>`
+            : (kind === "slip" ? `<span class="pay-tag slip">Payment Slip</span>` : `<span class="pay-tag pending">Payment pending</span>`);
+          const phoneBlock = waLinks(cardPhone(r)) || `<span class="pc-nophone">No phone saved</span>`;
+          const cust = findCustomerForOrder(r);
+          const cid = (cust && cust.id) || r.customerId || "";
+          const profileBtn = cid
+            ? `<button type="button" class="profile-btn" data-cust-open="${esc(cid)}">View Profile${cust && cust.id ? " · " + esc(cust.id) : ""}</button>`
+            : `<span class="profile-missing">No customer profile yet</span>`;
+          const received = orderIsReceived(r);
+          return `<article class="order-card">
+            <div class="order-head"><span class="dim">${esc(r.orderId || "")} · ${esc(r.orderDate||"")}</span> ${badgeSafe(ch.label, ch.cls)} ${payTag}</div>
+            <p class="name">${esc(r.customerName || "Unsaved contact")}</p>
+            <div class="dim">${phoneBlock}<br>${esc(r.address||"Address not on file")}${r.city?" · "+esc(r.city):""}</div>
+            <div class="order-items"><div class="lbl">What was ordered</div><div class="val">${esc(items)}</div></div>
+            <div class="order-amt-block"><div class="lbl">Amount</div><div class="order-amt">${esc(amt)}</div></div>
+            ${kind === "slip" ? slipBlock(r) : ""}
+            <div class="order-actions">${profileBtn}</div>
+            <div style="margin-top:4px">${badgeSafe(received ? (kind==="cod"?"COD collected":"Payment received") : (ok?"Verified":"Not received yet"), received || ok ? "ok" : "pending")}${badgeSafe(r.dispatchStatus, r.dispatchStatus==="Dispatched"?"dispatched":(r.dispatchStatus==="Confirmed"?"converted":"due"))}</div>
+            ${notes(`${esc(r.paymentMethod||"")}${r.notes?"<br>"+esc(r.notes):""}`)}
+            ${instructionBox(orderItemKey(r), r)}
+          </article>`;
+        }).join("")}</div>` : emptyState}
+      `;
+    }
+    function renderMistakes(account) {
+      const rows = arr("aiMistakes").filter((r) => byAccount(r, account)).filter((r) => qmatch(r, ["customerName","phone","issueCategory","summary","source"]));
+      return `
+        <div class="toolbar">${searchBox()}<p class="meta" style="margin:0">${rows.length}</p></div>
+        ${rows.length ? `<div style="overflow:auto"><table class="data">
+          <thead><tr><th>#</th><th>Customer</th><th>Phone</th><th>Category</th><th>Summary</th></tr></thead>
+          <tbody>${rows.map((r) => `<tr>
+            <td>${esc(r.number??"")}</td><td>${esc(r.customerName||"")}</td><td>${waLinks(cardPhone(r))||`<span class="pc-nophone">No phone saved</span>`}</td>
+            <td>${esc(r.issueCategory||"")}</td><td>${esc(r.summary||"")}${notes(esc(r.source||""))}</td>
+          </tr>`).join("")}</tbody></table></div>` : empty("No AI mistakes logged")}
+      `;
+    }
+
+    function renderWa(id) {
+      const w = WA_MAP[id];
+      const live = contactCount(w.tag);
+      const profile = (arr("accountProfiles").find((p) => p.account === w.account) || {});
+      const sub = state.waSub;
+      const body = {
+        activity: () => renderActivity(w.account),
+        escalations: () => renderEscalations(w.account),
+        followup: () => renderFollow(w.account),
+        orders: () => renderOrders(w.account),
+        mistakes: () => renderMistakes(w.account)
+      }[sub]();
+      $("app").innerHTML = `
+        <div class="grid">
+          <article class="card">
+            <h3>${esc(w.account)} ${w.mode==="Active Reply"?`<span class="pill green">Active Reply</span>`:`<span class="pill slate">Read-only</span>`}</h3>
+            <div class="kv"><span>Live contacts</span><b>${formatContactCount(live)}</b></div>
+            ${phoneRow(w)}
+            ${notes(esc([profile.role, profile.auditProgress, profile.rules, profile.notes].filter(Boolean).join("<br><br>")).replace(/&lt;br&gt;/g,"<br>").replace(/&lt;br&gt;/g,"<br>"))}
+          </article>
+        </div>
+        <div class="toolbar" style="margin-top:8px">
+          <div class="tabs">${WA_SUBS.map(([id,l]) => `<button class="tab ${sub===id?"active":""}" data-wasub="${id}" type="button">${l}${subTabCount(id, w.account)}</button>`).join("")}</div>
+        </div>
+        ${body}
+      `;
+      // fix notes html - I escaped too much. Let me fix by using a safer notes after render... I'll patch in a cleaner way below if needed.
+    }
+
+
+    // ======================================================================
+    // FB / IG / Meta: live feed, clickable cards, detail modal
+    // ======================================================================
+    const normName = (v) => String(v || "").toLowerCase().replace(/\s+/g, " ").trim();
+    async function loadSocialFeed(force) {
+      const url = cardApiUrl("api/social-feed" + (force ? "?force=1" : ""));
+      if (!url) return false;
+      try {
+        const res = await fetch(url, { credentials: "same-origin", cache: "no-store" });
+        if (!res.ok) return false;
+        const d = await res.json();
+        if (!d || !d.ok) return false;
+        if (!SEED_CHATS) SEED_CHATS = (Array.isArray(PROFILES.fbIgChats) ? PROFILES.fbIgChats : []).slice();
+        const live = new Set((d.inbox || []).map((r) => normName(r.page) + "|" + normName(r.userName)));
+        const seeded = SEED_CHATS.filter((r) => !(r.platform === "Facebook" && live.has(normName(r.page) + "|" + normName(r.userName))));
+        const liveRows = (d.inbox || []).slice().sort((a, b) => String(b.time).localeCompare(String(a.time)));
+        PROFILES.fbIgChats = liveRows.concat(seeded);
+        PROFILES.fbIgComments = d.comments || [];
+        PROFILES.fbIgFlagged = d.flagged || [];
+        PROFILES.fbIgMetaAds = d.ads || [];
+        SOCIAL_FEED = d;
+        return true;
+      } catch (e) { return false; }
+    }
+    const feedSig = () => {
+      if (!SOCIAL_FEED) return "";
+      const drop = (k, v) => (k === "source" || k === "checked" || k === "generatedAt") ? undefined : v;
+      return h32(JSON.stringify([SOCIAL_FEED.inbox, SOCIAL_FEED.comments, SOCIAL_FEED.flagged, SOCIAL_FEED.ads, SOCIAL_FEED.adSummaries], drop));
+    };
+    function startSocialPolling() {
+      setInterval(async () => {
+        if (document.hidden || state.view !== "social") return;
+        const before = feedSig();
+        const ok = await loadSocialFeed(false);
+        if (ok && before !== feedSig()) softRender();
+      }, 30000);
+    }
+    function pageKeyOf(r) {
+      for (const [k, p] of Object.entries(SOCIAL_PAGES)) { if (r.page === p.fb || r.page === p.ig || r.page === p.label) return k; }
+      return state.socialPage;
+    }
+    function feedStatusLine(pageKey) {
+      if (!SOCIAL_FEED) return "";
+      const st = (SOCIAL_FEED.live || {})[pageKey];
+      if (!st) return "";
+      return st.ok ? `<span class="soc-live"></span>Live Messenger feed OK · ${esc(st.count)} threads · checked ${esc(st.checked || SOCIAL_FEED.generatedAt)}`
+                   : `⚠ Live Messenger feed failed (${esc(st.error || "unknown")}) — showing last saved rows.`;
+    }
+    function watchEmpty(sub, platform, fallbackTitle) {
+      const key = state.socialPage + "|" + platform + "|" + sub;
+      const w = SOCIAL_FEED && SOCIAL_FEED.watching && SOCIAL_FEED.watching[key];
+      const body = w ? w.text + " Last checked: " + (w.lastChecked || "—") + "." : "Is page par abhi koi record nahi.";
+      return empty(fallbackTitle, body);
+    }
+    function socFact(label, value) { return value ? `<div class="sd-fact"><span>${esc(label)}</span><b>${esc(value)}</b></div>` : ""; }
+    function socLink(label, url) { return url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : ""; }
+    function sdShell(id, title, badges, facts, big, extra, links, notesHtml) {
+      const done = isDone(id);
+      const di = done ? `<div class="pc-doneinfo">✓ Done · ${esc((CARD_STATE.done[id] || {}).done_at || "")}</div>` : "";
+      return `<div class="sd-overlay" data-sd-overlay="1"><div class="sd-modal" role="dialog" aria-modal="true" data-sd-id="${esc(id)}">
+        <button type="button" class="sd-x" data-sd-close="1" aria-label="Close">✕</button>
+        <h2 class="sd-title">${esc(title)}</h2>
+        <div class="sd-badges">${badges || ""}</div>
+        <div class="sd-facts">${facts}</div>
+        ${big ? `<div class="sd-big">${esc(big)}</div>` : ""}
+        ${extra || ""}
+        ${links ? `<div class="sd-links">${links}</div>` : ""}
+        ${notesHtml ? notes(notesHtml) : ""}
+        ${di}
+        ${commentBlock(id)}
+        <div class="sd-foot">${done
+          ? `<button type="button" class="pc-restore" data-sd-restore="${esc(id)}">↺ Restore</button>`
+          : `<button type="button" class="pc-done" data-sd-done="${esc(id)}">✓ Done</button>`}
+          <button type="button" class="pc-open" data-sd-close="1">Band karein</button></div>
+      </div></div>`;
+    }
+    function openDetail(id) {
+      const fn = OPEN_DETAIL[id];
+      if (!fn) return;
+      closeDetail();
+      const wrap = document.createElement("div");
+      wrap.id = "sdRoot";
+      wrap.innerHTML = fn();
+      document.body.appendChild(wrap);
+      document.body.classList.add("sd-open");
+      const conv = wrap.querySelector(".sd-conv");
+      if (conv) conv.scrollTop = conv.scrollHeight;
+    }
+    function closeDetail() {
+      const r = document.getElementById("sdRoot");
+      if (r) r.remove();
+      document.body.classList.remove("sd-open");
+    }
+    function openCustomerDetail(c) {
+      closeDetail();
+      const phoneHtml = c.phone ? waLinks(c.phone) : `<span class="pc-nophone">No phone saved</span>`;
+      const tags = (c.tags || []).length ? (c.tags || []).map((t) => badgeSafe(t, ALL_TAGS.includes(t) ? "" : "unknown", t)).join("") : badgeSafe("No tags", "unknown");
+      const fact = (label, value, raw) => (value || raw) ? `<div class="sd-fact"><span>${esc(label)}</span><b>${raw || esc(value)}</b></div>` : "";
+      const root = document.createElement("div");
+      root.id = "sdRoot";
+      root.innerHTML = `<div class="sd-overlay" data-sd-overlay="1"><div class="sd-modal" role="dialog" aria-modal="true">
+        <button type="button" class="sd-x" data-sd-close="1" aria-label="Close">×</button>
+        <h2 class="sd-title">${esc(c.name || "Unnamed")}</h2>
+        <div class="sd-badges">${c.status ? badgeSafe(c.status, "teal") : ""}${c.magWebStatus ? badgeSafe(c.magWebStatus, "teal") : ""}${tags}</div>
+        <div class="sd-facts">
+          ${fact("Customer ID", c.id)}
+          ${fact("Phone", "", phoneHtml)}
+          ${fact("City", c.city)}
+          ${fact("Source", c.source)}
+          ${fact("Date added", c.dateAdded)}
+          ${c.mergedIds && c.mergedIds.length ? fact("Merged IDs", c.mergedIds.join(", ")) : ""}
+          ${fact("MAG Web plan", [c.magWebPlan, c.magWebStart && c.magWebExpiry ? (c.magWebStart + " to " + c.magWebExpiry) : c.magWebExpiry].filter(Boolean).join(" · "))}
+        </div>
+        ${c.comment ? `<div class="sd-big">${esc(c.comment)}</div>` : ""}
+        <div class="sd-foot"><button type="button" class="btn" data-sd-close="1">Close</button></div>
+      </div></div>`;
+      document.body.appendChild(root);
+      document.body.classList.add("sd-open");
+    }
+    function bindSocialModal() {
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDetail(); });
+      document.addEventListener("click", async (e) => {
+        const t = e.target && (e.target.closest ? e.target : e.target.parentElement);
+        if (!t || !t.closest) return;
+        const root = t.closest("#sdRoot");
+        if (root) {
+          if (t.closest("[data-sd-close]") || t === root.querySelector(".sd-overlay")) { closeDetail(); return; }
+          const dn = t.closest("[data-sd-done]");
+          if (dn) { const id = dn.getAttribute("data-sd-done"); closeDetail(); await setCardDone(id, "done"); return; }
+          const rs = t.closest("[data-sd-restore]");
+          if (rs) { const id = rs.getAttribute("data-sd-restore"); closeDetail(); await setCardDone(id, "active"); return; }
+          const send = t.closest("[data-cm-send]");
+          if (send) { const box = send.closest(".cm-block"); sendComment(send.getAttribute("data-cm-send"), box ? box.querySelector(".cm-input") : null); return; }
+          return;
+        }
+        const oc = t.closest("[data-open-card]");
+        if (oc) { openDetail(oc.getAttribute("data-open-card")); return; }
+        const card = t.closest(".pcard[data-openable]");
+        if (card && !t.closest("button, a, textarea, input, summary, details, .cm-block, label")) { openDetail(card.getAttribute("data-card-id")); return; }
+        const crow = t.closest("[data-cust-open]");
+        if (crow && !t.closest("a, textarea, input, summary, details, label") && (!t.closest("button") || t.closest("button[data-cust-open]"))) {
+          const id = crow.getAttribute("data-cust-open");
+          const rec = (typeof CUSTOMERS !== "undefined" ? CUSTOMERS : []).find((x) => x && x.id === id);
+          if (rec) openCustomerDetail(rec);
+          else toast("Customer profile abhi load nahi hua");
+        }
+      });
+    }
+    bindSocialModal();
+
+    function socToolbarFor(kind, rows, extra) {
+      const sd = splitDone(kind, rows);
+      return { sd, bar: cardToolbar(kind, sd.rows.length, sd.doneN, extra) };
+    }
+    function platBadge(r) { return badgeSafe(r.platform || "Facebook", (r.platform === "Instagram" || String(r.page || "").startsWith("IG:")) ? "ig" : "fb"); }
+    function cardFor(kind, r, o) { return pcard(kind, Object.assign({ account: r.page || "", phone: "" }, r), Object.assign({ id: cardIdFor(kind, r) }, o)); }
+
+    function inboxCard(r) {
+      const id = cardIdFor("soc_inbox", r);
+      const pending = /pending/i.test(r.replySent || "") && r.leadStatus !== "Resolved";
+      const msgs = Array.isArray(r.messages) ? r.messages : [];
+      const what = shorten(r.messageSummary || "(khali)", 260);
+      const unread = r.unread ? badgeSafe(r.unread + " unread", "needs") : "";
+      return cardFor("soc_inbox", r, {
+        name: r.userName || "Unknown",
+        cls: pending ? "high" : "",
+        badges: platBadge(r) + unread,
+        noPhone: "💬 " + (r.page || ""),
+        metaLine: esc(r.time || r.date || ""),
+        product: r.platform === "Instagram" ? "Instagram DM" : "Messenger",
+        statusBadge: badgeSafe(r.leadStatus || (pending ? "Needs reply" : "Replied"), pending ? "pending" : "converted"),
+        statusLabel: r.leadStatus || "",
+        metaWhat: (msgs.slice(-6).map((m) => (m.from === "page" ? "PAGE" : "CUSTOMER") + " [" + (m.time || "") + "]: " + m.text).join("\n") || r.messageSummary || "") + (r.link ? "\nInbox: " + r.link : ""),
+        what, next: pending ? "Customer ka jawab baqi hai — card khol kar dekhein ya neeche bot ko instruction likhein." : "Reply ho chuka hai — koi action zaroori nahi (Done kar sakte hain).",
+        details: [r.replySent ? "<b>Reply status:</b> " + esc(r.replySent) : "", r.source ? "<b>Source:</b> " + esc(r.source) : "", r.notes ? esc(r.notes) : ""].filter(Boolean).join("<br><br>"),
+        openFn: () => {
+          const conv = msgs.length ? `<div class="sd-conv">${msgs.map((m) => `<div class="sd-msg ${m.from === "page" ? "page" : "customer"}"><small>${esc(m.from === "page" ? "Page" : (m.name || r.userName))} · ${esc(m.time || "")}</small>${esc(m.text)}</div>`).join("")}</div>` : "";
+          return sdShell(id, r.userName || "Unknown",
+            platBadge(r) + badgeSafe(r.leadStatus, pending ? "pending" : "converted") + (r.unread ? badgeSafe(r.unread + " unread", "needs") : ""),
+            socFact("Sender", r.userName) + socFact("Platform", r.platform) + socFact("Page", r.page) + socFact("Last activity", r.time || r.date) + socFact("Status", r.replySent) + socFact("Messages in thread", r.messageCount || msgs.length || ""),
+            msgs.length ? "" : r.messageSummary, conv, socLink("Open in Meta Business Suite inbox", r.link),
+            [r.source ? "<b>Source:</b> " + esc(r.source) : "", r.notes ? esc(r.notes) : ""].filter(Boolean).join("<br><br>"));
+        }
+      });
+    }
+    function commentCard(r) {
+      const id = cardIdFor("soc_comments", r);
+      return cardFor("soc_comments", r, {
+        name: r.commenterName || "Unknown",
+        badges: platBadge(r) + badgeSafe(r.bucket, r.bucket === "Hot Buying" ? "warm" : "teal"),
+        noPhone: "💬 " + (r.page || ""),
+        metaLine: esc(r.date || ""),
+        product: r.postTitle || "",
+        statusBadge: badgeSafe(r.status ? shorten(r.status, 40) : "", /pending|unread/i.test(r.status || "") ? "pending" : "readonly"),
+        statusLabel: r.status || "",
+        what: shorten(r.commentText || "", 260), next: r.status || "—",
+        details: [r.source ? "<b>Source:</b> " + esc(r.source) : "", r.notes ? esc(r.notes) : ""].filter(Boolean).join("<br><br>"),
+        openFn: () => sdShell(id, r.commenterName || "Unknown", platBadge(r) + badgeSafe(r.bucket, "teal"),
+          socFact("Commenter", r.commenterName) + socFact("Platform", r.platform) + socFact("Page", r.page) + socFact("Post", r.postTitle) + socFact("Date / time", r.date) + socFact("Status", r.status),
+          r.commentText, "", socLink("Open post", r.postUrl), [r.source ? "<b>Source:</b> " + esc(r.source) : "", r.notes ? esc(r.notes) : ""].filter(Boolean).join("<br><br>"))
+      });
+    }
+    function flaggedCard(r) {
+      const id = cardIdFor("soc_flagged", r);
+      return cardFor("soc_flagged", r, {
+        name: r.commenterName || "Unknown", cls: "high",
+        badges: platBadge(r) + badgeSafe(r.category, /spam/i.test(r.category || "") ? "due" : "against"),
+        noPhone: "🚩 " + (r.page || ""),
+        metaLine: esc((r.flagId ? r.flagId + " · " : "") + (r.date || "")),
+        product: r.postTitle || "",
+        statusBadge: badgeSafe(r.recommendedAction, r.recommendedAction === "Delete" ? "delete" : r.recommendedAction === "Hide" ? "hide" : "review") + badgeSafe(r.moderationStatus, r.moderationStatus === "Pending Review" ? "pending" : "readonly"),
+        statusLabel: (r.recommendedAction || "") + " · " + (r.moderationStatus || ""),
+        what: shorten(r.exactCommentText || "", 260), next: "Recommended: " + (r.recommendedAction || "Review") + ". Public hide/delete sirf Manager ki manzoori se.",
+        details: [r.source ? "<b>Source:</b> " + esc(r.source) : "", r.notes ? esc(r.notes) : ""].filter(Boolean).join("<br><br>"),
+        openFn: () => sdShell(id, r.commenterName || "Unknown", platBadge(r) + badgeSafe(r.category, "against") + badgeSafe(r.recommendedAction, "review"),
+          socFact("Flag ID", r.flagId) + socFact("Commenter", r.commenterName) + socFact("Platform", r.platform) + socFact("Page", r.page) + socFact("Where", r.postTitle) + socFact("Date", r.date) + socFact("Category", r.category) + socFact("Moderation", r.moderationStatus),
+          r.exactCommentText, "", socLink("Open post", r.postUrl), [r.source ? "<b>Source:</b> " + esc(r.source) : "", r.notes ? esc(r.notes) : ""].filter(Boolean).join("<br><br>"))
+      });
+    }
+    function adCard(r) {
+      const id = cardIdFor("soc_ads", r);
+      const active = r.status === "Active";
+      const nums = `<div class="ad-nums"><div class="ad-num"><b>${esc(r.spend || "—")}</b><span>Spend</span></div><div class="ad-num"><b>${esc(r.budget || "—")}</b><span>Budget</span></div>${r.views != null ? `<div class="ad-num"><b>${fmtNum(r.views)}</b><span>Views</span></div>` : ""}${r.conversations != null ? `<div class="ad-num"><b>${fmtNum(r.conversations)}</b><span>Conversations</span></div>` : ""}</div>`;
+      return cardFor("soc_ads", r, {
+        name: r.campaignName || "Campaign", cls: active ? "ad-active" : "",
+        badges: badgeSafe(r.status, active ? "converted" : "readonly") + badgeSafe(r.platform || "Meta", "fb"),
+        noPhone: "📣 " + (r.page || ""), metaLine: esc(r.startEndDate || r.date || ""),
+        product: r.objective || "", statusBadge: "", statusLabel: r.status || "",
+        what: [r.status, r.spend ? "Spend " + r.spend : "", r.budget ? "Budget " + r.budget : "", r.reachLeads].filter(Boolean).join(" · "),
+        next: active ? "Ad chal raha hai (snapshot ke mutabiq) — sirf dekhna hai, koi change nahi." : "Ad complete ho chuka hai.",
+        details: [r.source ? "<b>Source:</b> " + esc(r.source) : "", r.notes ? esc(r.notes) : ""].filter(Boolean).join("<br><br>"),
+        openFn: () => sdShell(id, r.campaignName || "Campaign", badgeSafe(r.status, active ? "converted" : "readonly") + badgeSafe("Read-only", "readonly"),
+          socFact("Page", r.page) + socFact("Objective", r.objective) + socFact("Status", r.status) + socFact("Started", r.date) + socFact("Spend", r.spend) + socFact("Budget", r.budget) + socFact("Views", r.views != null ? fmtNum(r.views) : "") + socFact("Viewers", r.viewers != null ? fmtNum(r.viewers) : "") + socFact("Messaging conversations", r.conversations != null ? fmtNum(r.conversations) : ""),
+          "", nums, socLink("Open Ads Centre (read-only view)", r.link), [r.source ? "<b>Source:</b> " + esc(r.source) : "", r.notes ? esc(r.notes) : "", "No Boost, Edit, Pause or payment action is possible from this portal."].filter(Boolean).join("<br><br>"))
+      });
+    }
+    function renderSocList(kind, rows, mk, emptyHtml, extraBar) {
+      const sd = splitDone(kind, rows);
+      const bar = cardToolbar(kind, sd.rows.length, sd.doneN, extraBar);
+      if (!sd.rows.length) return bar + (state.showDone[kind] ? empty("Koi Done item nahi", "") : emptyHtml);
+      return bar + `<div class="list" data-list="${kind}">${sd.rows.map(mk).join("")}</div>`;
+    }
+
+    function renderSocial() {
+      const page = SOCIAL_PAGES[state.socialPage];
+      const surface = state.socialSurface;
+      const sub = state.socialSub;
+      const jump = state.jumpFilter;
+      const top = `
+        <div class="toolbar">
+          <div class="tabs">
+            <button class="tab ${surface==="facebook"?"active":""}" data-surface="facebook" type="button">Facebook</button>
+            <button class="tab ${surface==="instagram"?"active":""}" data-surface="instagram" type="button">Instagram</button>
+            <button class="tab ${surface==="meta"?"active":""}" data-surface="meta" type="button">Meta</button>
+          </div>
+        </div>`;
+      if (surface === "meta") {
+        const ads = arr("fbIgMetaAds").filter((r) => socialMatch(r, state.socialPage, "Facebook")).filter((r) => qmatch(r, ["campaignName","objective","status","budget","reachLeads","notes"]));
+        ads.sort((a, b) => (b.status === "Active") - (a.status === "Active"));
+        const sums = ((SOCIAL_FEED && SOCIAL_FEED.adSummaries) || []).filter((x) => x.page === page.fb);
+        const activeN = arr("fbIgMetaAds").filter((r) => socialMatch(r, state.socialPage, "Facebook") && r.status === "Active").length;
+        const snap = SOCIAL_FEED && SOCIAL_FEED.snapshotNote ? SOCIAL_FEED.snapshotNote : "";
+        const strip = `<div class="soc-strip warn"><b>${activeN} active ad${activeN === 1 ? "" : "s"}</b> on ${esc(page.label)} at the last read-only check.<br>${esc(snap)}<br>
+          ${sums.map((x) => esc(x.text)).join("<br>")}</div>`;
+        const limits = (SOCIAL_FEED && SOCIAL_FEED.limits) ? SOCIAL_FEED.limits.map((x) => "• " + esc(x)).join("<br>") : "";
+        $("app").innerHTML = `${top}
+          <div class="toolbar"><span class="ro-badge">Read-Only Report — No Ad Actions</span></div>
+          <div class="grid">
+            <article class="card">
+              <h3>${esc(page.label)}</h3>
+              <div class="kv"><span>Facebook</span><b>${esc(page.url)}</b></div>
+              <div class="kv"><span>Instagram</span><b>${esc(page.handle)}</b></div>
+              <div class="kv"><span>Active ads</span><b>${activeN}</b></div>
+            </article>
+          </div>
+          <div class="section-head"><h3>Campaigns / ads</h3></div>
+          ${strip}
+          ${renderSocList("soc_ads", ads, adCard, empty("Is page ke ads ka koi record nahi", "Abhi koi ad snapshot is page ke liye save nahi hua."))}
+          ${notes(limits + "<br><br>No Run, Boost, Edit, pause, or payment actions from this page.")}
+        `;
+        return;
+      }
+      const platform = surface === "instagram" ? "Instagram" : "Facebook";
+      const inboxLabel = surface === "instagram" ? "DMs / Messages" : "Inbox / Messages";
+      const subs = `<div class="tabs" style="margin-bottom:12px">
+        ${SOC_SUBS.map(([id,l]) => `<button class="tab ${sub===id?"active":""}" data-socsub="${id}" type="button">${id==="inbox"?inboxLabel:l}${id==="flagged"?` ${badgeSafe(pendingFlagged().filter((r)=>socialMatch(r,state.socialPage,platform)).length, pendingFlagged().length?"count":"count zero")}`:""}</button>`).join("")}
+      </div>`;
+      let body = "";
+      if (sub === "inbox") {
+        let rows = arr("fbIgChats").filter((r) => socialMatch(r, state.socialPage, platform)).filter((r) => qmatch(r, ["userName","messageSummary","replySent","leadStatus","notes"]));
+        if (jump === "unanswered") { const ua = new Set(unansweredChats()); rows = rows.filter((r) => ua.has(r)); }
+        const fs = platform === "Facebook" ? feedStatusLine(state.socialPage) : "";
+        const igNote = platform === "Instagram" ? "Instagram DMs live nahi aa rahe (token par instagram_manage_messages permission nahi). Neeche woh rows hain jo 1 Dec ke read-only audit mein mile." : "";
+        const strip = (fs || igNote) ? `<div class="soc-strip ${igNote ? "warn" : ""}">${fs || esc(igNote)}</div>` : "";
+        body = renderSocList("soc_inbox", rows, inboxCard, empty("Is page par abhi koi inbox thread nahi", platform === "Instagram" ? "Instagram DM feed ke liye permission chahiye — abhi koi saved row nahi." : "Live Messenger feed mein koi thread nahi mila."), strip);
+      } else if (sub === "comments") {
+        const rows = arr("fbIgComments").filter((r) => socialMatch(r, state.socialPage, platform)).filter((r) => qmatch(r, ["commenterName","commentText","bucket","status","postTitle"]));
+        const w = SOCIAL_FEED && SOCIAL_FEED.watching && SOCIAL_FEED.watching[state.socialPage + "|" + platform + "|comments"];
+        const strip = w ? `<div class="soc-strip warn">${esc(w.text)}<br><b>Last checked:</b> ${esc(w.lastChecked || "—")}</div>` : "";
+        body = renderSocList("soc_comments", rows, commentCard, watchEmpty("comments", platform, "Abhi koi important comment nahi mila"), strip) +
+          notes("Reply only to buying, subscription, or delivery comments. Never post prices or ask for a phone or address on the public thread. Move those chats to WhatsApp +92 300 0000001.");
+      } else {
+        const rows = arr("fbIgFlagged").filter((r) => socialMatch(r, state.socialPage, platform)).filter((r) => qmatch(r, ["commenterName","exactCommentText","category","postTitle","flagId"]));
+        const w = SOCIAL_FEED && SOCIAL_FEED.watching && SOCIAL_FEED.watching[state.socialPage + "|" + platform + "|flagged"];
+        const strip = w ? `<div class="soc-strip warn">${esc(w.text)}<br><b>Last checked:</b> ${esc(w.lastChecked || "—")}</div>` : "";
+        body = renderSocList("soc_flagged", rows, flaggedCard, watchEmpty("flagged", platform, "Abhi koi flagged / spam item nahi mila"), strip) +
+          notes("When a negative, abusive, or spam public comment is found, add it with the post URL so it can be hidden or deleted. Inbox criticism stays under Inbox / Messages.");
+      }
+      $("app").innerHTML = `${top}${subs}${body}`;
+    }
+
+    function render() {
+      try {
+        titles();
+        highlightNav();
+        const topSub = $("topSub");
+        paintLiveBadge();
+        const root = $("app");
+        if (!root) return;
+        if (!QUIET_RENDER) { root.classList.remove("fade-in"); void root.offsetWidth; }
+        const v = state.view;
+        if (v === "dashboard") renderDashboard();
+        else if (v === "ideas") renderIdeas();
+        else if (v === "contacts") renderContacts();
+        else if (v === "needs") root.innerHTML = renderEscalations(null, "open");
+        else if (v === "followups") root.innerHTML = renderFollow(state.jumpAccount || null, state.jumpFilter || "overdue");
+        else if (v === "orders") root.innerHTML = renderOrders(null, state.jumpFilter || "pending");
+        else if (WA_MAP[v]) renderWa(v);
+        else if (v === "promo") { if (window.renderPromo) window.renderPromo(root); else root.innerHTML = "<div class=\"boot-loading\">Promo Msg load nahi hua, page refresh karein</div>"; }
+        else if (v === "social") renderSocial();
+        else renderDashboard();
+        if (!QUIET_RENDER) root.classList.add("fade-in");
+        document.querySelectorAll(".notes-inner, .notes-body").forEach((el) => {
+          if (el.innerHTML.includes("&lt;br")) el.innerHTML = el.innerHTML.replace(/&lt;br&gt;/g, "<br>");
+        });
+        bindDynamic();
+        try { injectRibbon(); } catch (e) {}
+        const needInstruct = v === "orders" || (WA_MAP[v] && state.waSub === "orders");
+        if (needInstruct) {
+          hydrateInstructionBoxes();
+          ensureInstructions().then(() => hydrateInstructionBoxes());
+        }
+      } catch (err) {
+        showBootError(err);
+      }
+    }
+
+    function go(view, extra) {
+      state.view = view;
+      if (view === "orders" && !(extra && Object.prototype.hasOwnProperty.call(extra, "ordersSource"))) {
+        state.ordersSource = "wa1";
+      }
+      if (!(extra && "needsActiveOnly" in extra)) state.needsActiveOnly = false;
+      if (!(extra && "waVerifiedOnly" in extra)) state.waVerifiedOnly = false;
+      if (!(extra && "jumpAccount" in extra)) state.jumpAccount = "";
+      if (extra) Object.assign(state, extra);
+      if (view === "social") {
+        $("socToggle").classList.add("open");
+        $("socGroup").classList.add("open");
+      }
+      if (String(view).startsWith("wa") || view === "contacts") {
+        $("waToggle").classList.add("open");
+        $("waGroup").classList.add("open");
+      }
+      setNavOpen(false);
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function bindDynamic() {
+      const search = $("search");
+      if (search) {
+        search.addEventListener("input", (e) => {
+          state.query = e.target.value;
+          state.page = 1;
+          const pos = search.selectionStart;
+          render();
+          const s = $("search");
+          if (s) { s.focus(); try { s.setSelectionRange(pos, pos); } catch (err) {} }
+        });
+      }
+      const app = $("app");
+      if (!app) return;
+      app.onclick = (e) => {
+        const t = e.target && (e.target.closest ? e.target : e.target.parentElement);
+        if (!t || !t.closest) return;
+        const jump = t.closest("[data-jump]");
+        if (jump) {
+          const id = jump.getAttribute("data-jump");
+          if (id === "contacts") go("contacts", { activeTags: new Set(), contactTab: "all", query: "", page: 1 });
+          else if (id === "waTagged") go("contacts", { activeTags: new Set(), waVerifiedOnly: true, contactTab: "all", query: "", page: 1 });
+          else if (id === "needs") go("needs", { query: "", needsSource: "all", needsType: "all", needsActiveOnly: true });
+          else if (id === "orders") go("orders", { jumpFilter: "pending", query: "" });
+          else if (id === "followups") go("followups", { jumpFilter: "overdue", jumpAccount: ACTIVE_WA, query: "" });
+          else if (id === "unanswered") go("social", { socialPage: jump.getAttribute("data-page") || firstSocialWith("unanswered"), socialSurface: "facebook", socialSub: "inbox", jumpFilter: "unanswered", query: "" });
+          else if (id === "flagged") go("social", { socialPage: jump.getAttribute("data-page") || firstSocialWith("flagged"), socialSurface: "facebook", socialSub: "flagged", jumpFilter: "", query: "" });
+          else if (id === "web") go("contacts", { activeTags: new Set(), contactTab: "all", query: "", page: 1 });
+          else if (id.startsWith("tag:")) go("contacts", { activeTags: new Set(), contactTab: CONTACT_TABS.find((t)=>t.tag===id.slice(4))?.id || "all", query: "", page: 1 });
+          else if (WA_MAP[id]) go(id, { waSub: "escalations", query: "" });
+          else if (id === "social") go("social", { socialPage: jump.getAttribute("data-page") || "mag", socialSurface: "facebook", socialSub: "inbox", jumpFilter: "", query: "" });
+          return;
+        }
+        const ctab = t.closest("[data-ctab]");
+        if (ctab) { state.contactTab = ctab.getAttribute("data-ctab"); state.page = 1; render(); return; }
+        const ctag = t.closest("[data-ctag]");
+        if (ctag) {
+          const tag = ctag.getAttribute("data-ctag");
+          if (state.activeTags.has(tag)) state.activeTags.delete(tag); else state.activeTags.add(tag);
+          state.page = 1; render(); return;
+        }
+        const pg = t.closest("[data-pager]");
+        if (pg && pg.getAttribute("data-pager")) {
+          const dir = pg.getAttribute("data-pager");
+          const rows = filteredCustomers();
+          const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+          state.page = dir === "prev" ? Math.max(1, state.page-1) : Math.min(pages, state.page+1);
+          render();
+          return;
+        }
+        const wasub = t.closest("[data-wasub]");
+        if (wasub) { state.waSub = wasub.getAttribute("data-wasub"); state.query = ""; render(); return; }
+        const surface = t.closest("[data-surface]");
+        if (surface) { state.socialSurface = surface.getAttribute("data-surface"); state.socialSub = "inbox"; state.jumpFilter = ""; render(); return; }
+        const socsub = t.closest("[data-socsub]");
+        if (socsub) { state.socialSub = socsub.getAttribute("data-socsub"); state.jumpFilter = ""; render(); return; }
+        const ideaProd = t.closest("[data-idea-product]");
+        if (ideaProd) { state.ideaProduct = ideaProd.getAttribute("data-idea-product") || "all"; render(); return; }
+        const ideaSrc = t.closest("[data-idea-source]");
+        if (ideaSrc) { state.ideaSource = ideaSrc.getAttribute("data-idea-source") || "all"; render(); return; }
+        if (t.closest("[data-wav-clear]")) { state.waVerifiedOnly = false; state.page = 1; render(); return; }
+        const needsAct = t.closest("[data-needs-active]");
+        if (needsAct) { state.needsActiveOnly = !state.needsActiveOnly; render(); return; }
+        const needsSrc = t.closest("[data-needs-source]");
+        if (needsSrc) { state.needsSource = needsSrc.getAttribute("data-needs-source") || "all"; render(); return; }
+        const orderSrc = t.closest("[data-orders-source]");
+        if (orderSrc) { state.ordersSource = orderSrc.getAttribute("data-orders-source") || "wa1"; render(); return; }
+        const saveBtn = t.closest("[data-instruct-save]");
+        if (saveBtn) {
+          e.preventDefault();
+          const box = saveBtn.closest("[data-ikey]");
+          if (!box) return;
+          const ta = box.querySelector(".instruct-text");
+          saveInstruction(
+            box.getAttribute("data-ikey") || "",
+            ta ? ta.value : "",
+            {
+              customerName: box.getAttribute("data-iname") || "",
+              phone: box.getAttribute("data-iphone") || "",
+              account: box.getAttribute("data-iaccount") || "",
+              customerId: box.getAttribute("data-icid") || ""
+            },
+            box.querySelector("[data-istatus]"),
+            box.querySelector("[data-ipreview]")
+          );
+          return;
+        }
+        const dn = t.closest("[data-card-done]");
+        if (dn) { e.preventDefault(); setCardDone(dn.getAttribute("data-card-done"), "done"); return; }
+        const rs = t.closest("[data-card-restore]");
+        if (rs) { e.preventDefault(); setCardDone(rs.getAttribute("data-card-restore"), "active"); return; }
+        const cmSend = t.closest("[data-cm-send]");
+        if (cmSend) {
+          e.preventDefault();
+          const cid = cmSend.getAttribute("data-cm-send");
+          const box = cmSend.closest(".cm-block");
+          sendComment(cid, box ? box.querySelector(".cm-input") : null);
+          return;
+        }
+        const dtog = t.closest("[data-done-toggle]");
+        if (dtog) { const k = dtog.getAttribute("data-done-toggle"); state.showDone[k] = !state.showDone[k]; render(); return; }
+        const nprio = t.closest("[data-needs-prio]");
+        if (nprio) { state.needsPrio = nprio.getAttribute("data-needs-prio") || "all"; render(); return; }
+        const ntype = t.closest("[data-needs-type]");
+        if (ntype) { state.needsType = ntype.getAttribute("data-needs-type") || "all"; render(); return; }
+        if (t.closest("[data-retry-customers]")) { retryCustomers(); return; }
+      };
+    }
+
+    function bindChrome() {
+      const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+      on("menuBtn", "click", () => setNavOpen(!document.body.classList.contains("nav-open")));
+      on("scrim", "click", () => setNavOpen(false));
+      on("waToggle", "click", () => {
+        $("waToggle").classList.toggle("open");
+        $("waGroup").classList.toggle("open");
+      });
+      on("socToggle", "click", () => {
+        $("socToggle").classList.toggle("open");
+        $("socGroup").classList.toggle("open");
+      });
+      document.querySelectorAll("[data-nav]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const nav = el.getAttribute("data-nav");
+          const page = el.getAttribute("data-page");
+          state.query = "";
+          state.jumpFilter = "";
+          state.page = 1;
+          if (nav === "social") go("social", { socialPage: page || "mag", socialSurface: "facebook", socialSub: "inbox" });
+          else if (nav.startsWith("wa")) go(nav, { waSub: "escalations" });
+          else if (nav === "contacts") go("contacts", { activeTags: new Set(), contactTab: "all" });
+          else go(nav);
+        });
+      });
+      on("clearFilters", "click", () => {
+        state.query = "";
+        state.activeTags = new Set();
+        state.contactTab = "all";
+        state.page = 1;
+        state.jumpFilter = "";
+        state.ideaProduct = "all";
+        state.ideaSource = "all";
+        state.needsSource = "all";
+        state.needsType = "all";
+        state.ordersSource = "wa1";
+        render();
+        toast("Filters cleared");
+      });
+      on("loadBtn", "click", () => { const f = $("fileInput"); if (f) f.click(); });
+      on("fileInput", "change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        try { await loadXlsx(file); toast("Workbook loaded"); render(); }
+        catch (err) { console.error(err); toast("Could not read that workbook"); }
+      });
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src; s.onload = () => resolve(); s.onerror = () => reject(new Error(src));
+        document.head.appendChild(s);
+      });
+    }
+    async function ensureXLSX() {
+      if (window.XLSX) return;
+      for (const src of ["https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js","https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","xlsx.full.min.js"]) {
+        try { await loadScript(src); if (window.XLSX) return; } catch (err) {}
+      }
+      throw new Error("SheetJS missing");
+    }
+    function excelDate(v) {
+      if (v == null || v === "") return "";
+      if (v instanceof Date) {
+        const y=v.getFullYear(), m=String(v.getMonth()+1).padStart(2,"0"), d=String(v.getDate()).padStart(2,"0");
+        return `${y}-${m}-${d}`;
+      }
+      if (typeof v === "number" && isFinite(v)) {
+        const utc = Math.round((v-25569)*86400*1000), d=new Date(utc);
+        if (isNaN(d.getTime())) return "";
+        return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}-${String(d.getUTCDate()).padStart(2,"0")}`;
+      }
+      return String(v).trim();
+    }
+    const JS_HEADER = {
+      "date":"date","date / time":"dateTime","account":"account","mode":"mode","customer id":"customerId",
+      "customer name":"customerName","phone":"phone","summary / issue":"summary","action taken":"actionTaken",
+      "resolution status":"resolutionStatus","notes":"notes","category":"category","issue summary":"issueSummary",
+      "priority":"priority","status":"status","interested product":"interestedProduct","interest note":"interestNote",
+      "stage":"stage","last contact date":"lastContactDate","next follow-up date":"nextFollowUpDate",
+      "follow-up count":"followUpCount","order id":"orderId","order date":"orderDate","full postal address":"address",
+      "city":"city","product/plan":"product","amount (pkr)":"amountPkr","payment method":"paymentMethod",
+      "payment slip file":"paymentSlipFile","bank verified":"bankVerified","dispatch status":"dispatchStatus",
+      "role":"role","rules":"rules","audit progress":"auditProgress","folder":"folder","dashboard":"dashboard",
+      "master database":"masterDatabase","#":"number","issue category":"issueCategory","summary":"summary",
+      "source":"source","platform":"platform","page":"page","user name / handle":"userName",
+      "message summary":"messageSummary","reply sent":"replySent","lead status":"leadStatus",
+      "post topic/link":"postTopic","commenter name":"commenterName","comment text":"commentText","bucket":"bucket",
+      "public reply sent":"publicReplySent","moved to dm/wa":"movedToDmWa","flag id":"flagId",
+      "approved page":"approvedPage","post title / snippet":"postTitle","post url":"postUrl",
+      "exact comment text":"exactCommentText","recommended action":"recommendedAction","moderation status":"moderationStatus",
+      "campaign name":"campaignName","objective":"objective","daily/total budget":"budget","reach / leads":"reachLeads",
+      "start–end date":"startEndDate","start-end date":"startEndDate"
+    };
+    const SHEET_KEY = {
+      "Daily Activity Log":"dailyActivity","Needs Manager":"needsManager","Need Reply":"needsManager","Follow-Up Pipeline":"followUp",
+      "Orders & Slips":"orders","Account Profiles":"accountProfiles","AI Mistakes Summary":"aiMistakes",
+      "FB & IG Chats":"fbIgChats","FB & IG Important Comments":"fbIgComments",
+      "FB_IG_Flagged_Comments":"fbIgFlagged","FB_IG_Meta_Ads":"fbIgMetaAds"
+    };
+    function sheetToRows(wb, name) {
+      const ws = wb.Sheets[name]; if (!ws) return [];
+      const aoa = window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
+      let headerIdx = -1, headers = [];
+      for (let i=0;i<aoa.length;i++) {
+        const mapped = aoa[i].filter((c) => JS_HEADER[String(c||"").trim().toLowerCase()]);
+        if (mapped.length>=3) { headerIdx=i; headers=aoa[i].map((c)=>String(c||"").trim()); break; }
+      }
+      if (headerIdx<0) return [];
+      const keys = headers.map((h) => JS_HEADER[h.toLowerCase()] || "");
+      const out = [];
+      for (const row of aoa.slice(headerIdx+1)) {
+        const item = {}; let any=false;
+        keys.forEach((k,i) => {
+          if (!k) return;
+          let v = row[i];
+          if (k.toLowerCase().includes("date") || k==="dateTime") v = excelDate(v);
+          if (v==null) v=""; else if (typeof v==="string") v=v.trim();
+          const low = String(v).toLowerCase();
+          if (low.startsWith("no rows seeded") || low.startsWith("awaiting first meta")) { any=false; return; }
+          item[k]=v; if (v!=="") any=true;
+        });
+        if (any) out.push(item);
+      }
+      return out;
+    }
+    async function loadXlsx(file) {
+      await ensureXLSX();
+      const buf = await file.arrayBuffer();
+      const wb = window.XLSX.read(buf, { type: "array", cellDates: true });
+      const next = { ...PROFILES, generatedAt: "Loaded from " + file.name, counts: {} };
+      for (const [sheet, key] of Object.entries(SHEET_KEY)) {
+        next[key] = sheetToRows(wb, sheet);
+        next.counts[key] = next[key].length;
+      }
+      PROFILES = next;
+    }
+
+    // Fix tag:MAG Web jump to show both web tags via all+no filter except we handle separately
+    const _go = go;
+    // patch metric MAG/KID Web after bind - handled in click: if tag is MAG Web we showed both counts; open All and leave a note? Better open contacts all and not misfilter.
+
+    function bootCustomers(data) {
+      normalizeCustomers(data || { customers: [] });
+      customersLoaded = !!(data && Array.isArray(data.customers));
+      customersLoadError = customersLoaded ? "" : "The customer file loaded, but it did not contain a customer list.";
+      customersLoading = false;
+      setLoadChip(!customersLoaded && !customersLoadError);
+    }
+    function loadCustomers({ timeoutMs, bustCache } = {}) {
+      customersLoading = true;
+      customersLoadError = "";
+      customersLoaded = false;
+      setLoadChip(true);
+      const src = bustCache ? ("customers_data.js?retry=" + Date.now()) : "customers_data.js";
+      const wait = timeoutMs == null ? 120000 : timeoutMs;
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        let settled = false;
+        const finish = (fn, arg) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          s.onload = s.onerror = null;
+          try { s.remove(); } catch (err) {}
+          fn(arg);
+        };
+        const timer = setTimeout(() => {
+          finish(reject, new Error("Timed out after " + Math.round(wait/1000) + "s while loading the customer database"));
+        }, wait);
+        s.async = true;
+        s.src = src;
+        s.onload = () => {
+          const data = window.CUSTOMERS_DATA;
+          if (!data || !Array.isArray(data.customers)) {
+            finish(reject, new Error("customers_data.js loaded, but window.CUSTOMERS_DATA was missing or invalid"));
+            return;
+          }
+          finish(resolve, data);
+        };
+        s.onerror = () => finish(reject, new Error("Could not download customers_data.js"));
+        document.head.appendChild(s);
+      });
+    }
+    function applyCustomers(data) {
+      bootCustomers(data);
+      if (!customersLoaded) {
+        customersLoadError = customersLoadError || "The customer file loaded, but it did not contain a customer list.";
+        setLoadChip(false);
+      }
+      render();
+    }
+    function failCustomers(err) {
+      console.error(err);
+      customersLoading = false;
+      customersLoaded = false;
+      customersLoadError = (err && err.message) ? err.message : "Could not load the customer database.";
+      setLoadChip(false);
+      toast("Customer database could not load");
+      render();
+    }
+    function retryCustomers() {
+      if (customersLoading) return;
+      customersLoadError = "";
+      render();
+      loadCustomers({ bustCache: true }).then(applyCustomers).catch(failCustomers);
+    }
+
+    // ======================================================================
+    // LIVE ENGINE: 30s background refresh of every data source + header badge
+    // ======================================================================
+    const LIVE = { at: null, ok: null, files: null, busy: false };
+    let QUIET_RENDER = false, PENDING_RENDER = false, LAST_INPUT_AT = 0;
+    function userBusy() {
+      const a = document.activeElement;
+      const field = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+      return userIsTyping() || field || !!document.getElementById("sdRoot") || !!document.querySelector(".sd-overlay") || (Date.now() - LAST_INPUT_AT < 4000);
+    }
+    // Background refresh: only called when the data really changed; never while the user is typing / a detail is open.
+    function softRender() {
+      if (userBusy()) { PENDING_RENDER = true; return false; }
+      PENDING_RENDER = false;
+      const root = $("app"), y = window.scrollY;
+      if (root) root.style.minHeight = root.offsetHeight + "px";
+      QUIET_RENDER = true;
+      try { render(); } finally { QUIET_RENDER = false; }
+      window.scrollTo(0, y);
+      if (root) setTimeout(() => { root.style.minHeight = ""; }, 60);
+      return true;
+    }
+    document.addEventListener("input", () => { LAST_INPUT_AT = Date.now(); }, true);
+    document.addEventListener("keydown", () => { LAST_INPUT_AT = Date.now(); }, true);
+    setInterval(() => { if (PENDING_RENDER && !userBusy()) softRender(); }, 3000);
+    const pkTime = (d) => d ? d.toLocaleTimeString("en-GB", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—";
+    function parsePkStamp(t) {
+      const m = String(t || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      return m ? new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+05:00`) : null;
+    }
+    function ageText(d) {
+      if (!d) return "";
+      const mins = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+      if (mins < 60) return mins + " min";
+      const h = Math.floor(mins / 60);
+      return h < 48 ? h + "h " + (mins % 60) + "m" : Math.floor(h / 24) + " days";
+    }
+    function crmBuilt() { return PROFILES.generatedAt || ""; }
+    function crmStaleHours() { const d = parsePkStamp(crmBuilt()); return d ? (Date.now() - d.getTime()) / 3600000 : 0; }
+    function paintLiveBadge() {
+      const el = $("topSub");
+      if (!el) return;
+      const bad = LIVE.ok === false;
+      const built = crmBuilt();
+      const stale = crmStaleHours() > 3;
+      document.querySelectorAll("[data-live-upd]").forEach((n) => { n.textContent = "Live updated " + pkTime(LIVE.at || new Date()).slice(0, 5) + " PKT"; });
+      const html = `<span class="live-badge ${bad ? "bad" : ""}"><span class="ld"></span>${bad ? "Live check failed — retrying" : "Live"} · updated ${esc(pkTime(LIVE.at || new Date()))} PKT</span>` +
+        ` · CRM data built ${esc(built || "—")}${stale ? `<span class="stale-tag">⚠ ${esc(ageText(parsePkStamp(built)))} old</span>` : ""}`;
+      if (el.__lastHtml !== html) { el.innerHTML = html; el.__lastHtml = html; }
+    }
+    function injectRibbon() {
+      const root = $("app");
+      if (!root || root.querySelector(".fresh-ribbon")) return;
+      const v = state.view;
+      const built = crmBuilt();
+      const stale = crmStaleHours() > 3;
+      let html = "";
+      if (v === "social" && !SOCIAL_FEED) {
+        html = `<div class="fr"><span class="warn">●</span><div><b class="warn">Live Meta feed load ho rahi hai…</b> Neeche khali nazar aaye to ghabrayein nahi — data aate hi yeh page khud update ho jata hai.</div></div>`;
+      } else if (v === "social") {
+        html = `<div class="fr"><span class="ok">●</span><div><b class="ok">Live:</b> Facebook Messenger inbox (pulled from Meta every 30–45 s).</div></div>
+        <div class="fr"><span class="no">●</span><div><b class="no">Not live — needs Meta permission:</b> FB public comments &amp; Meta Ads need <b>Meta Business Suite sign-in</b> / extra token permission (<code>pages_read_engagement</code>, <code>ads_read</code>); Instagram DMs &amp; comments need <code>instagram_manage_messages</code>. Those tabs only show saved items from 1 Dec, not live data.</div></div>`;
+      } else if (v === "dashboard" || v === "needs" || v === "followups" || v === "orders" || WA_MAP[v]) {
+        html = `<div class="fr"><span class="ok">●</span><div><b class="ok">Live (every 30 s):</b> Need Reply cards, Done states, comments, Action Center stats, customer counts.</div></div>
+        <div class="fr"><span class="${stale ? "warn" : "ok"}">●</span><div><b class="${stale ? "warn" : "ok"}">WhatsApp chat data (Activity / Follow-up / Orders):</b> CRM sync built <b>${esc(built || "—")}</b>${stale ? ` — <b>${esc(ageText(parsePkStamp(built)))} old</b>. It refreshes here within 30 s of the next WA-1 sync; Need Reply cards the bot adds appear instantly.` : " — fresh."}</div></div>`;
+      }
+      if (!html) return;
+      const d = document.createElement("div");
+      d.className = "fresh-ribbon";
+      d.innerHTML = html;
+      root.insertBefore(d, root.firstChild);
+    }
+    function loadScriptFresh(src) {
+      return new Promise((resolve, reject) => {
+        const el = document.createElement("script");
+        el.async = true; el.src = src + (src.includes("?") ? "&" : "?") + "v=" + Date.now();
+        el.onload = () => { try { el.remove(); } catch (e) {} resolve(); };
+        el.onerror = () => { try { el.remove(); } catch (e) {} reject(new Error("load " + src)); };
+        document.head.appendChild(el);
+      });
+    }
+    async function liveTick(manual) {
+      if (LIVE.busy) return;
+      if (document.hidden && !manual) return;
+      LIVE.busy = true;
+      const btn = $("liveBtn"); if (btn) btn.classList.add("spinning");
+      let changed = false;
+      try {
+        const res = await fetch(cardApiUrl("api/live"), { credentials: "same-origin", cache: "no-store" });
+        if (!res.ok) throw new Error("live " + res.status);
+        const j = await res.json();
+        if (!j || !j.ok) throw new Error("live bad");
+        LIVE.ok = true; LIVE.at = new Date();
+        const prev = LIVE.files; LIVE.files = j.files || {};
+        if (prev) {
+          if (LIVE.files.wa_profiles !== prev.wa_profiles) {
+            await loadScriptFresh("wa_profiles_data.js");
+            if (window.WA_PROFILES_DATA) { PROFILES = window.WA_PROFILES_DATA; SEED_CHATS = null; applyAccountMeta(); await loadSocialFeed(false); changed = true; }
+          }
+          if (LIVE.files.customers !== prev.customers && !customersLoading) {
+            try { const d = await loadCustomers({ bustCache: true }); bootCustomers(d); changed = true; } catch (e) {}
+          }
+          if (LIVE.files.orders !== prev.orders) {
+            if (await loadLiveOrders()) changed = true;
+          }
+        } else {
+          if (await loadLiveOrders()) changed = true;
+        }
+        const ss0 = JSON.stringify(STATS);
+        if ((await loadStats()) && JSON.stringify(STATS) !== ss0) changed = true;
+        if (state.view === "social" || manual) { const b = feedSig(); if (await loadSocialFeed(!!manual)) changed = changed || b !== feedSig(); }
+        if (manual) { const b0 = doneSig(); const st = await fetchCardState(); if (st) { CARD_STATE = st; if (doneSig() !== b0) changed = true; else updateThreadsInDom(); } }
+      } catch (e) { LIVE.ok = false; }
+      LIVE.busy = false;
+      if (btn) btn.classList.remove("spinning");
+      paintLiveBadge();
+      if (changed) softRender();
+      else if (manual) toast("Sab kuch updated hai ✓");
+    }
+    function startLiveEngine() {
+      liveTick(false);
+      setInterval(() => liveTick(false), 30000);
+      setInterval(paintLiveBadge, 30000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) liveTick(false); });
+      const b = $("liveBtn"); if (b) b.addEventListener("click", () => liveTick(true));
+    }
+
+    function startApp() {
+      try {
+        if (window.CUSTOMERS_DATA && Array.isArray(window.CUSTOMERS_DATA.customers)) {
+          bootCustomers(window.CUSTOMERS_DATA);
+        } else {
+          customersLoaded = false;
+          CUSTOMERS = [];
+          customersLoadError = "";
+          setLoadChip(true);
+        }
+        normalizeIdeas(window.IDEAS_DATA || { ideas: [] });
+        applyAccountMeta();
+        bindChrome();
+        render();
+        ensureCardState().then(() => { render(); startCardPolling(); });
+        loadStats().then((ok) => { if (ok) render(); });
+        loadSocialFeed(false).then((ok) => { if (ok) { render(); startSocialPolling(); } });
+        loadLiveOrders().then((ok) => { if (ok || LIVE_ORDERS.length) render(); });
+        if (!customersLoaded) {
+          loadCustomers().then(applyCustomers).catch(failCustomers);
+        }
+      } catch (err) {
+        showBootError(err);
+      }
+    }
+    startApp();
+    startLiveEngine();
+  
+  </script>
+</body>
+</html>
